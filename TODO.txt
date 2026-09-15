@@ -1,0 +1,15 @@
+TODO List:
+
+Create application!
+	Make the list with all the current positions, the sizes and the profit/ loss
+	Make it possible to press on the pie chert and pick other pie charts
+	Make it possible to press on the performance chart and pick another Index
+
+Fix new file of DeGiro
+	Create a sheet myself, with only the usefull columns, remove the rest
+	Create a dict or scheme with all the old names and the short names that yf uses (with multiple options maybe)
+
+Create putting in transactions (buy & sell) by hand
+Create watchlist with daily trend and trend since added in watchlist
+Create new plot of Heatmap
+Improve and make new tests!
