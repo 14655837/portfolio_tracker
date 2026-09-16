@@ -12,7 +12,7 @@ from .get_portfolio import create_df
 from .time_functions import find_num_dates, find_all_dates, find_start_date_port, find_today, decide_start_date, find_start_date_port
 from .currency import find_all_eur_usd, give_ticker_eur_used
 from .positions import find_all_positions
-from .performance import keep_track_of_original_input2, protfolio_input_and_value, avg_array_axis0
+from .performance import keep_track_of_original_input2, portfolio_input_and_value, avg_array_axis0
 from .performance_if_etf import all_input_to_etf, all_input_to_etf_nochange
 
 PROJECT_DIR = str(Path(__file__).resolve().parent.parent)
@@ -91,7 +91,7 @@ if __name__ == '__main__':
 
     # Portfolio 
     all_positons = find_all_positions(df)
-    all_values_all_stocks, original_input = protfolio_input_and_value(df, all_positons, num_dates, all_dates, eurusd_data, start_date)
+    all_values_all_stocks, original_input = portfolio_input_and_value(df, all_positons, num_dates, all_dates, eurusd_data, start_date)
     averages = avg_array_axis0(all_values_all_stocks)
     averages_initial = avg_array_axis0(original_input)
     performance = calc_relative_performance_spec_start(averages, averages_initial, '1 year')

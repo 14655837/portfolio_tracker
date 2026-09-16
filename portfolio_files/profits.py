@@ -54,4 +54,4 @@ if __name__ == '__main__':
     all_positions = find_all_positions(transaction_data)
 
     total_profit = calc_profit_total(transaction_data, all_positions)
-    print(f"total taken profit/lose of my protfolio = {total_profit}")
+    print(f"total taken profit/lose of my portfolio = {total_profit}")

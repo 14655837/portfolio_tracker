@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout,
     QPushButton, QLabel, QHBoxLayout,
-    QApplication, QTableView
+    QApplication, QTableView, QStackedWidget
 )
 from PySide6.QtCore import QSize, Qt, QAbstractTableModel
 from portfolio_tracker.UI.layout_color import Color
@@ -16,114 +16,39 @@ from portfolio_tracker.portfolio_files.get_portfolio import create_df
 from portfolio_tracker.portfolio_files.profits_per_pos import prepare_insights, give_insights, make_dict_index_tran_per_pos, average_order_price
 from portfolio_tracker.portfolio_files.time_functions import find_num_dates, find_all_dates, find_start_date_port, find_today, find_tommorow
 from portfolio_tracker.portfolio_files.currency import find_all_eur_usd, give_ticker_eur_used, decide_usd_eur
-from portfolio_tracker.portfolio_files.positions import find_all_positions, calc_cur_pos_sizes, give_sorted_pos_dict
-from portfolio_tracker.portfolio_files.performance import protfolio_input_and_value
+from portfolio_tracker.portfolio_files.positions import find_all_positions, give_sorted_pos_dict
+from portfolio_tracker.UI.pages.home_page import home_page
+from portfolio_tracker.UI.pages.pie_page import pie_page
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-def pie_figure(option: str):
-    folder = "pie_figures"
-    if option == 'All':
-        path = BASE_DIR / folder / "pie_plot_all.png"
-        pixmap = QPixmap(path)
-    elif option == 'Etf vs stock':
-        path = BASE_DIR / folder / "Etf_vs_stocks.png"
-        pixmap = QPixmap(path)
-    elif option == 'strategy':
-        path = BASE_DIR / folder / "strategy.png"
-        pixmap = QPixmap(path)
-    else:
-        print("No figure found")
-        return None
-    return pixmap
-
-def perf_figure(option: str):
-    folder = "performance_figures"
-    file = option + ".png"
-    path = BASE_DIR / folder / file
-    pixmap = QPixmap(path)
-
-    if not pixmap:
-        print("No figure found")
-        return None
-    
-    return pixmap
-
-
-class TableModel(QAbstractTableModel):
-    def __init__(self, data):
-        super().__init__()
-        self._data = data
-
-    def data(self, index, role):
-        if role == Qt.DisplayRole:
-            # See below for the nested-list data structure.
-            # .row() indexes into the outer list,
-            # .column() indexes into the sub-list
-            #return self._data[index.row()][index.column()]
-            value = self._data.iloc[index.row(), index.column()]
-            return str(value)
-        if role == Qt.ItemDataRole.ForegroundRole:
-            column_name = self._data.columns[index.column()]
-            if column_name in ("Profit"):
-                value = self._data.iloc[index.row(), index.column()]
-                profit, _, _ = value.split(" ")
-                profit = float(profit)
-                if profit < 0:
-                    return QColor("red")
-                elif profit > 0:
-                    return QColor("green")
-        else:
-            return None
-
-    def rowCount(self, index):
-        # The length of the outer list.
-        return len(self._data)
-
-    def columnCount(self, index):
-        return len(self._data.columns)
-
-    def headerData(self, section, orientation, role):
-        if role == Qt.ItemDataRole.DisplayRole:
-            if orientation == Qt.Orientation.Horizontal:
-                return str(self._data.columns[section])
-            else:
-                return str(self._data.index[section])
-        return None
-
 class main_window(QMainWindow):
-    def __init__(self):
+    def __init__(self, transactions_file_path):
         super().__init__()
         self.setWindowTitle("Portfolio Tracker")
 
-        self.df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
+        self.df = create_df(transactions_file_path)
 
         self.create_data()
 
         self.setFixedSize(QSize(800, 800))
-        central = QWidget()
-        self.setCentralWidget(central)
+        # central = QWidget()
+        # self.setCentralWidget(central)
+        self.stack = QStackedWidget()
+        self.setCentralWidget(self.stack)
 
-        self.main_layout = QVBoxLayout()
-        central.setLayout(self.main_layout)
+        # Build each "page" as its own widget
+        self.home_page = home_page(self.insights)
+        self.pie_page = pie_page()
 
-        self.create_title("Portofolio Overview")
+        self.stack.addWidget(self.home_page) # index 0
+        self.stack.addWidget(self.pie_page) # index 1
 
-        self.add_figures()
-        # Add the list with the current stocks and the all time performance
-        self.create_table()
-        
-        self.create_refresh_but() 
-    
-    def create_title(self, title_name):
-        title = QLabel(title_name)
-        font = title.font()
-        font.setPointSize(30)
-        title.setFont(font)
-        title.setAlignment(
-            Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop
-        )
-        self.main_layout.addWidget(title)
+        self.home_page.more_pie_but.clicked.connect(lambda: self.stack.setCurrentIndex(1))
+        self.pie_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
+
+        #self.pie_page.btn_positions.click()
+
 
     def create_data(self):
         all_positions = find_all_positions(self.df)
@@ -137,8 +62,7 @@ class main_window(QMainWindow):
         _, total_buy_price = average_order_price(self.df, transaction_per_pos)
 
         self.insights = give_insights(sorted_pos_dict, total_buy_price)
-        pos_dict = calc_cur_pos_sizes(self.df, all_positions, start_date = today, end_date = tomorrow, usd_to_eur = usd_eur)
-        self.insights["Current Value"] = [value for value in self.insights["Positions"].map(pos_dict)]
+        self.insights["Current Value"] = [value for value in self.insights["Positions"].map(sorted_pos_dict)]
         self.insights = self.insights[self.insights["Current Value"] != 0]
         self.insights = self.insights[["Positions", "Current Value", "Profit", "Procentual profit"]]
         self.insights = self.insights.round(2)
@@ -149,76 +73,12 @@ class main_window(QMainWindow):
         self.insights = self.insights.drop(columns = ["Profit", "Procentual profit"])
         self.insights = self.insights.rename(columns = {"Profit_new_format": "Profit"})
 
-    def create_table(self):
-        self.table = PercentTableView()
-        self.model = TableModel(self.insights)
-        self.table.setModel(self.model)
-        self.table.setStyleSheet("""
-            QTableView {
-                background-color: #1e1e2e;
-                alternate-background-color: #2a2a3c;
-                color: #cdd6f4;
-                gridline-color: #45475a;
-                font-size: 13px;
-                font-family: "Segoe UI";
-                selection-background-color: #89b4fa;
-                selection-color: #1e1e2e;
-                border: 1px solid #45475a;
-            }
-            QHeaderView::section {
-                background-color: #313244;
-                color: #cdd6f4;
-                padding: 6px;
-                border: none;
-                font-weight: bold;
-            }
-            QTableView::item {
-                padding: 4px;
-            }
-        """)
 
-        self.table.setAlternatingRowColors(True)
-        self.table.verticalHeader().setVisible(False)
-        self.main_layout.addWidget(self.table)
-
-    def create_refresh_but(self):
-        self.refresh_btn = QPushButton("Refresh Data")
-        self.main_layout.addWidget(self.refresh_btn)
-        self.main_layout.setAlignment(self.refresh_btn, 
-                                Qt.AlignmentFlag.AlignHCenter
-        )
-
-    def add_figures(self):
-        images_layout = QHBoxLayout()
-        needed_width = 0.5 * self.window().width()
-
-        perf_plot = QLabel("Performance")
-        pixmap_perf = perf_figure("Your portofolio vs S&P 500")
-        if pixmap_perf:
-            perf_plot.setPixmap(pixmap_perf.scaled(needed_width, needed_width, Qt.KeepAspectRatio, Qt.SmoothTransformation))
-            images_layout.addWidget(perf_plot)
-        
-        pie_plot = QLabel("Spread")
-        pixmap = pie_figure('All')
-        if pixmap:
-            pie_plot.setPixmap(pixmap.scaled(needed_width, needed_width, Qt.KeepAspectRatio, Qt.SmoothTransformation))
-            images_layout.addWidget(pie_plot)
-
-        self.main_layout.addLayout(images_layout)
-            
-class PercentTableView(QTableView):
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        total_width = self.window().width()
-        self.setColumnWidth(0, int(0.5 * total_width))
-        self.setColumnWidth(1, 0.25 * int(total_width))
-        self.setColumnWidth(2, 0.25 * int(total_width))
-        self.setColumnWidth(3, 0.125 * int(total_width))
-
-def run_app():
+def run_app(transactions_file_path):
     app = QApplication(sys.argv)
     
-    window = main_window()
+    window = main_window(transactions_file_path)
     window.show()
+    window.pie_page.btn_positions.click()
 
     sys.exit(app.exec())

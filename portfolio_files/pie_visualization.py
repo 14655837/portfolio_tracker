@@ -29,6 +29,7 @@ def pie_plot_all(position_dict_sorted: dict) -> None:
     if 0 in position_dict_sorted.values():
         print("Removing empty items")
         position_dict_sorted = remove_empty_pos_dict(position_dict_sorted)
+    plt.figure(figsize=(8, 8))
     plt.pie(position_dict_sorted.values(), labels = position_dict_sorted.keys(), autopct= '%1.1f%%')
     plt.title("All positions plotted out")
     plt.savefig(PROJECT_DIR + '/pie_figures/pie_plot_all.png', dpi=300, bbox_inches='tight')
@@ -66,6 +67,7 @@ def pie_plot_etf_vs_stocks(position_dict_sorted) -> None:
     etf_vs_stock = divide_etf_and_stocks(position_dict_sorted, possible_etfs)
     etf_vs_stock_labels = ["ETF", "Stock"]
 
+    plt.figure(figsize=(8, 8))
     plt.pie(etf_vs_stock, labels = etf_vs_stock_labels, autopct= '%1.1f%%')
     plt.title("Percentage in Etf vs percentage in Stocks")
     plt.savefig(PROJECT_DIR + '/pie_figures/stock_vs_etf.png', dpi=300, bbox_inches='tight')
@@ -85,7 +87,7 @@ def give_strategy_dict() -> dict:
     return strategy_dict
 
 def create_stategy_dict(positions_dict: dict, strategy_dict: dict) -> dict:
-    """Creates a pie diagram for the strategy that spread of the protofolio.
+    """Creates a pie diagram for the strategy that spread of the portofolio.
     What strategy every position has can be decided by the user, since people
     have different strategies with the same stocks/ positions
     
@@ -140,7 +142,7 @@ if __name__ == "__main__":
     strategy_dict = give_strategy_dict()
 
     #use other files to create the data (pos_dict_sorted) needed to test
-    df = create_df("C:/Introgreen/Nuttig/Programming For fun/Transactions.csv")
+    df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
     all_positions = find_all_positions(df)
     today = find_today()
     tomorrow = find_tommorow()
@@ -152,5 +154,5 @@ if __name__ == "__main__":
 
     pie_plot_all(pos_dict_sorted)
     pie_plot_etf_vs_stocks(pos_dict_sorted)
-    plot_strat_dict = create_stategy_dict(pos_dict_sorted, strategy_dict)
-    create_stategy_plot(plot_strat_dict)
+    # plot_strat_dict = create_stategy_dict(pos_dict_sorted, strategy_dict)
+    # create_stategy_plot(plot_strat_dict)

@@ -39,7 +39,7 @@ def keep_track_of_value_stocks(tran_act: pd.core.frame.DataFrame, stock_name: st
     """
     This function keeps for a given stock (stock_name) track of the value in the portofolio
 
-    tran_act is the df of the transactions, form the function create_df of get_protfolio
+    tran_act is the df of the transactions, form the function create_df of get_portfolio
     stock_name is a name in the tran_act df, and is the abbrevation of a stock name.
     num_dates is the amount of dates since the start date
     all_dates is a list of all the dates since the start date
@@ -156,7 +156,7 @@ def keep_track_of_original_input2(tran_act: pd.core.frame.DataFrame, stock_name:
         
     return track_list_value
 
-def protfolio_input_and_value(df: pd.core.frame.DataFrame, all_positions: int, num_dates: int, all_dates: list, 
+def portfolio_input_and_value(df: pd.core.frame.DataFrame, all_positions: int, num_dates: int, all_dates: list, 
                               eurusd_data: list, start_date: str) -> np.array:
     """"""
     all_values_all_stocks = []
@@ -195,7 +195,7 @@ if __name__ == '__main__':
     print(or_input[:5])
 
     all_positons = find_all_positions(df)
-    invested_amount_all_stocks, all_values_all_stocks = protfolio_input_and_value(df, all_positons, num_dates, all_dates, eurusd_data, start_date)
+    invested_amount_all_stocks, all_values_all_stocks = portfolio_input_and_value(df, all_positons, num_dates, all_dates, eurusd_data, start_date)
     averages_initial = avg_array_axis0(invested_amount_all_stocks)
     averages = avg_array_axis0(all_values_all_stocks)
     print(averages[-5:], len(averages), averages_initial[-5:], len(averages_initial))
