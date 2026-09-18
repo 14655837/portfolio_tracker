@@ -60,7 +60,6 @@ class pie_page(QWidget):
         self.pie_page.addWidget(self.back_btn)
         self.create_buttons()
         self.setLayout(self.pie_page)
-        #self.btn_positions.click()
 
     def create_buttons(self):
         button_row = QHBoxLayout()
@@ -70,26 +69,29 @@ class pie_page(QWidget):
 
         self.btn_positions = QPushButton("Positions")
         self.btn_types = QPushButton("Type of investment")
-        #self.btn_strategy = QPushButton("Strategy")
-        # self.btn_four = QPushButton("Region")
-        # self.btn_five = QPushButton("Country")
+        self.btn_country = QPushButton("Country")
+        self.btn_sector = QPushButton("Sector")
+        self.btn_industry = QPushButton("Industry")
 
         self.btn_positions.setCheckable(True)
         self.btn_types.setCheckable(True)
-        #self.btn_strategy.setCheckable(True)
-        # self.btn_four.setCheckable(True)
-        # self.btn_five.setCheckable(True)
+        self.btn_country.setCheckable(True)
+        self.btn_sector.setCheckable(True)
+        self.btn_industry.setCheckable(True)
 
         self.chart_group = QButtonGroup(self)
         self.chart_group.setExclusive(True)
         self.chart_group.addButton(self.btn_positions)
         self.chart_group.addButton(self.btn_types)
+        self.chart_group.addButton(self.btn_country)
+        self.chart_group.addButton(self.btn_sector)
+        self.chart_group.addButton(self.btn_industry)
 
         button_row.addWidget(self.btn_positions)
         button_row.addWidget(self.btn_types)
-        # button_row.addWidget(self.btn_strategy)
-        # button_row.addWidget(self.btn_four)
-        # button_row.addWidget(self.btn_five)
+        button_row.addWidget(self.btn_country)
+        button_row.addWidget(self.btn_sector)
+        button_row.addWidget(self.btn_industry)
 
         # self.btn_positions.setChecked(True)
 
@@ -97,9 +99,9 @@ class pie_page(QWidget):
 
         self.btn_positions.clicked.connect(lambda: self.pie_figure("Positions"))
         self.btn_types.clicked.connect(lambda: self.pie_figure("Type of investment"))
-        #self.btn_strategy.clicked.connect(lambda: self.pie_figure("Strategy"))
-        # self.btn_one.clicked.connect(lambda: pie_figure("Positions"))
-        # self.btn_one.clicked.connect(lambda: pie_figure("Positions"))
+        self.btn_country.clicked.connect(lambda: self.pie_figure("Country"))
+        self.btn_sector.clicked.connect(lambda: self.pie_figure("Sector"))
+        self.btn_industry.clicked.connect(lambda: self.pie_figure("Industry"))
 
     def pie_figure(self, option: str):
         folder = "pie_figures"
@@ -107,8 +109,12 @@ class pie_page(QWidget):
             path = BASE_DIR / folder / "pie_plot_all.png"
         elif option == 'Type of investment':
             path = BASE_DIR / folder / "stock_vs_etf.png"
-        elif option == 'Strategy':
-            path = BASE_DIR / folder / "strategy.png"
+        elif option == 'Country':
+            path = BASE_DIR / folder / "pie_plot_country.png"
+        elif option == "Sector":
+            path = BASE_DIR / folder / "pie_plot_sectors.png"
+        elif option == "Industry":
+            path = BASE_DIR / folder / "pie_plot_industry.png"
         else:
             print("No figure found")
             return None

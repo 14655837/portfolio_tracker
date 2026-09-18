@@ -4,6 +4,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from pathlib import Path
+import yfinance as yf
 from .positions import remove_empty_pos_dict
 # The following imports is just for testing, so it's not depended
 from .get_portfolio import create_df
@@ -117,6 +118,63 @@ def create_stategy_dict(positions_dict: dict, strategy_dict: dict) -> dict:
 
     return new_strategy_dict
 
+def get_information(stock_name: str) -> dict:
+    """Finds the sector, industry and country of a stock and saves 
+    them in a dictionary"""
+    ticker = yf.Ticker(stock_name)
+    info = ticker.info
+    sector = info.get("sector")
+    industry = info.get("industry")
+    country = info.get("country")
+    return {"sector": sector, "industry": industry, "country": country}
+
+def get_information_all(positions_dict: list) -> dict:
+    """Retrievs all the info for the different pie plots for all the stocks"""
+    all_positions = positions_dict.keys()
+    all_info = dict()
+    for pos in all_positions:
+        all_info[pos] = get_information(pos)
+    assert(len(all_info) == len(all_positions))
+    return all_info
+
+def create_info_dict(all_information: dict, position_sizes_dict: dict, info_type: str) -> dict:
+    positions = list(all_information.keys())
+    sectors = {pos: all_information[pos][info_type] for pos in positions}
+    info_value = dict() #variable to save how much money is invested per sector
+    for pos in positions:
+        info = sectors[pos]
+        if info not in info_value:
+            info_value[info] = position_sizes_dict[pos]
+        else:
+            info_value[info] += position_sizes_dict[pos]
+    if None in info_value.keys():
+        info_value["ETF"] = info_value.pop(None)
+    return dict(sorted(info_value.items(), key=lambda item: item[1]))
+
+def create_sector_pie_plot(all_information: dict, position_sizes_dict: dict):
+    sector_value = create_info_dict(all_information, position_sizes_dict, "sector")
+    plt.figure(figsize=(8, 8))
+    plt.pie(sector_value.values(), labels = sector_value.keys(), autopct= '%1.1f%%')
+    plt.title("Sectors")
+    plt.savefig(PROJECT_DIR + '/pie_figures/pie_plot_sectors.png', dpi=300, bbox_inches='tight')
+    plt.close()
+
+def create_industry_pie_plot(all_information: dict, position_sizes_dict: dict):
+    industry_value = create_info_dict(all_information, position_sizes_dict, "industry")
+    plt.figure(figsize=(8, 8))
+    plt.pie(industry_value.values(), labels = industry_value.keys(), autopct= '%1.1f%%')
+    plt.title("Industry")
+    plt.savefig(PROJECT_DIR + '/pie_figures/pie_plot_industry.png', dpi=300, bbox_inches='tight')
+    plt.close()
+
+def create_country_pie_plot(all_information: dict, position_sizes_dict: dict):
+    country_value = create_info_dict(all_information, position_sizes_dict, "country")
+    plt.figure(figsize=(8, 8))
+    plt.pie(country_value.values(), labels = country_value.keys(), autopct= '%1.1f%%')
+    plt.title("Country")
+    plt.savefig(PROJECT_DIR + '/pie_figures/pie_plot_country.png', dpi=300, bbox_inches='tight')
+    plt.close()
+
 def create_stategy_plot(strat_dict: dict) -> None:
     """Creates a pie plot of the distribution of the strategies. The function
     expects a dictionary with as keys the strategy and as the values a number of
@@ -154,5 +212,9 @@ if __name__ == "__main__":
 
     pie_plot_all(pos_dict_sorted)
     pie_plot_etf_vs_stocks(pos_dict_sorted)
+    all_info = get_information_all(pos_dict_sorted)
+    create_sector_pie_plot(all_info, pos_dict_sorted)
+    create_industry_pie_plot(all_info, pos_dict_sorted)
+    create_country_pie_plot(all_info, pos_dict_sorted)
     # plot_strat_dict = create_stategy_dict(pos_dict_sorted, strategy_dict)
     # create_stategy_plot(plot_strat_dict)

@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 from datetime import datetime, timedelta
-from .get_portfolio import create_df
+#from .get_portfolio import create_df
 
 ## Helper functions for the rest of everything
 
@@ -22,7 +22,7 @@ def date_with_time_to_str(string: str) -> str:
 
     return formatted_date
 
-def to_datetime(string: str):
+def str_to_datetime(string: str):
     """TODO add description"""
     return datetime.strptime(string, "%d-%m-%Y")
 
@@ -147,15 +147,15 @@ if __name__ == "__main__":
     print("Running time.py")
     print("__________________")
 
-    df = create_df("C:/Introgreen/Nuttig/Programming For fun/Transactions.csv")
-    today = find_today()
-    tomorrow = find_tommorow()
-    start_date_port = find_start_date_port(df)
-    start_date = decide_start_date('all', start_date_port)
-    num_of_dates = find_num_dates(today, start_date)
-    all_dates = find_all_dates(num_of_dates, start_date)
+    # df = create_df("C:/Introgreen/Nuttig/Programming For fun/Transactions.csv")
+    # today = find_today()
+    # tomorrow = find_tommorow()
+    # start_date_port = find_start_date_port(df)
+    # start_date = decide_start_date('all', start_date_port)
+    # num_of_dates = find_num_dates(today, start_date)
+    # all_dates = find_all_dates(num_of_dates, start_date)
 
-    print(today, tomorrow, start_date_port, start_date, num_of_dates, all_dates[:5])
-    assert(decide_start_date('all', start_date_port) == start_date_port)
-    for option in ['all', '5 year', '1 year', 'ytd', '1 month', '1 week', '1 day']:
-        print(f"{option} = {decide_start_date(option, start_date_port)}")
+    # print(today, tomorrow, start_date_port, start_date, num_of_dates, all_dates[:5])
+    # assert(decide_start_date('all', start_date_port) == start_date_port)
+    # for option in ['all', '5 year', '1 year', 'ytd', '1 month', '1 week', '1 day']:
+    #     print(f"{option} = {decide_start_date(option, start_date_port)}")

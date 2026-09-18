@@ -1,5 +1,6 @@
 import pandas as pd
 import json
+from .time_functions import str_to_datetime
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent  # folder this .py file lives in
@@ -67,6 +68,11 @@ def prepare_transacions(df: pd.core.frame.DataFrame) -> pd.core.frame.DataFrame:
 
     return df
 
+def date_to_date_type(df: pd.core.frame.DataFrame) -> pd.core.frame.DataFrame:
+    """"""
+    df["Datum"] = pd.to_datetime(df['Datum'], format="%d-%m-%Y")
+    return df
+
 def create_df(name_file: str) -> pd.core.frame.DataFrame:
     """This function gives directly the pandas dataframe in the format needed for the rest of
     the python functions. 
@@ -76,6 +82,7 @@ def create_df(name_file: str) -> pd.core.frame.DataFrame:
     df = read_transactions(name_file)
     df = prepare_transacions(df)
     df = change_names_to_abbrivations(df)
+    df = date_to_date_type(df)
     return df
 
 if __name__ == "__main__":
