@@ -14,6 +14,19 @@ def decide_usd_eur(ticker) -> float:
     usd_eur = 1 / decide_eur_usd(ticker)
     return usd_eur
 
+def eur_usd_on_dates(ticker, dates: list, usd_eur: bool = False) -> dict:
+    dates = pd.to_datetime(dates)
+    data = ticker.history(
+        start=dates.min() - pd.Timedelta(days=7),  # buffer for weekends/holidays
+        end=dates.max() + pd.Timedelta(days=1),    # end is exclusive
+    )
+    closes = data["Close"]
+    tz = closes.index.tz
+    if usd_eur:
+        return {d.strftime("%Y-%m-%d"): 1 / closes.asof(d.tz_localize(tz)) for d in dates}
+    else:
+        return {d.strftime("%Y-%m-%d"): closes.asof(d.tz_localize(tz)) for d in dates}
+
 def find_all_eur_usd(ticker, num_of_dates: int, start_date: str) -> list:
     data_exchange = ticker.history(period=f"{num_of_dates}d")
 

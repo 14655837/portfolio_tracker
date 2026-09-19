@@ -93,33 +93,23 @@ class pie_page(QWidget):
         button_row.addWidget(self.btn_sector)
         button_row.addWidget(self.btn_industry)
 
-        # self.btn_positions.setChecked(True)
+        #self.btn_positions.setChecked(True)
 
         self.pie_page.addLayout(button_row)
 
-        self.btn_positions.clicked.connect(lambda: self.pie_figure("Positions"))
-        self.btn_types.clicked.connect(lambda: self.pie_figure("Type of investment"))
-        self.btn_country.clicked.connect(lambda: self.pie_figure("Country"))
-        self.btn_sector.clicked.connect(lambda: self.pie_figure("Sector"))
-        self.btn_industry.clicked.connect(lambda: self.pie_figure("Industry"))
+        self.btn_positions.clicked.connect(lambda: self.pie_figure("pie_plot_all"))
+        self.btn_types.clicked.connect(lambda: self.pie_figure("stock_vs_etf"))
+        self.btn_country.clicked.connect(lambda: self.pie_figure("pie_plot_country"))
+        self.btn_sector.clicked.connect(lambda: self.pie_figure("pie_plot_sectors"))
+        self.btn_industry.clicked.connect(lambda: self.pie_figure("pie_plot_industry"))
+
+        self.btn_positions.click()
 
     def pie_figure(self, option: str):
+        #TODO: Add check so there won't come an error
+        png = option + ".png"
         folder = "pie_figures"
-        if option == 'Positions':
-            path = BASE_DIR / folder / "pie_plot_all.png"
-        elif option == 'Type of investment':
-            path = BASE_DIR / folder / "stock_vs_etf.png"
-        elif option == 'Country':
-            path = BASE_DIR / folder / "pie_plot_country.png"
-        elif option == "Sector":
-            path = BASE_DIR / folder / "pie_plot_sectors.png"
-        elif option == "Industry":
-            path = BASE_DIR / folder / "pie_plot_industry.png"
-        else:
-            print("No figure found")
-            return None
-
+        path = BASE_DIR / folder / png
         pixmap = QPixmap(path)
         self.image_label.setPixmap(pixmap)
-        #.scaled(self.image_label.size(), Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
         return pixmap

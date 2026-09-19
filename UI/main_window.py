@@ -17,6 +17,8 @@ from portfolio_tracker.portfolio_files.profits_per_pos import prepare_insights, 
 from portfolio_tracker.portfolio_files.time_functions import find_num_dates, find_all_dates, find_start_date_port, find_today, find_tommorow
 from portfolio_tracker.portfolio_files.currency import find_all_eur_usd, give_ticker_eur_used, decide_usd_eur
 from portfolio_tracker.portfolio_files.positions import find_all_positions, give_sorted_pos_dict
+from portfolio_tracker.portfolio_files.dividend import dividends_all_positions, calc_total_div
+from portfolio_tracker.portfolio_files.taken_profits import calc_profit_total
 from portfolio_tracker.UI.pages.home_page import home_page
 from portfolio_tracker.UI.pages.pie_page import pie_page
 
@@ -30,6 +32,8 @@ class main_window(QMainWindow):
         self.df = create_df(transactions_file_path)
 
         self.create_data()
+        self.create_dividend_data()
+        self.create_overview_dict()
 
         self.setFixedSize(QSize(800, 800))
         # central = QWidget()
@@ -38,7 +42,7 @@ class main_window(QMainWindow):
         self.setCentralWidget(self.stack)
 
         # Build each "page" as its own widget
-        self.home_page = home_page(self.insights)
+        self.home_page = home_page(self.insights, self.overview)
         self.pie_page = pie_page()
 
         self.stack.addWidget(self.home_page) # index 0
@@ -46,9 +50,6 @@ class main_window(QMainWindow):
 
         self.home_page.more_pie_but.clicked.connect(lambda: self.stack.setCurrentIndex(1))
         self.pie_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
-
-        #self.pie_page.btn_positions.click()
-
 
     def create_data(self):
         all_positions = find_all_positions(self.df)
@@ -65,6 +66,8 @@ class main_window(QMainWindow):
         self.insights["Current Value"] = [value for value in self.insights["Positions"].map(sorted_pos_dict)]
         self.insights = self.insights[self.insights["Current Value"] != 0]
         self.insights = self.insights[["Positions", "Current Value", "Profit", "Procentual profit"]]
+        self.profit_cur_pos = sum([float(profit) for profit in self.insights["Profit"]])
+        self.taken_profits = calc_profit_total(self.df, all_positions)
         self.insights = self.insights.round(2)
         self.insights.sort_values(by=["Current Value"])
         self.insights["Profit_new_format"] = [str(self.insights["Profit"][i]) + " (" + 
@@ -73,12 +76,21 @@ class main_window(QMainWindow):
         self.insights = self.insights.drop(columns = ["Profit", "Procentual profit"])
         self.insights = self.insights.rename(columns = {"Profit_new_format": "Profit"})
 
+    def create_dividend_data(self):
+        self.dividend = dividends_all_positions(self.df)
+        self.total_dividends = calc_total_div(self.dividend)
+
+    def create_overview_dict(self):
+        print(f"self.profit_cur_pos = { self.profit_cur_pos}, self.taken_profits = {self.taken_profits}, self.dividends = {self.total_dividends}")
+        total_profit = self.profit_cur_pos + self.taken_profits + self.total_dividends
+        self.overview = {"profit_cur_pos": self.profit_cur_pos, "taken_profits": 
+                         self.taken_profits, "total_dividend": self.total_dividends, 
+                         "total_profit": total_profit}
 
 def run_app(transactions_file_path):
     app = QApplication(sys.argv)
     
     window = main_window(transactions_file_path)
     window.show()
-    window.pie_page.btn_positions.click()
 
     sys.exit(app.exec())

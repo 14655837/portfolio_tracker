@@ -98,7 +98,7 @@ class PercentTableView(QTableView):
         self.setColumnWidth(3, 0.125 * int(total_width))
 
 class home_page(QWidget):
-    def __init__(self, insight_df, parent=None):
+    def __init__(self, insight_df, overview: dict, parent=None):
         super().__init__(parent)
         self.insights = insight_df
         page = QWidget()
@@ -108,6 +108,8 @@ class home_page(QWidget):
         
         self.create_title("Portofolio Overview")
 
+        #self.create_overview(overview)
+
         self.add_figures()
 
         self.button_more_pie_plots() 
@@ -116,14 +118,19 @@ class home_page(QWidget):
         self.setLayout(self.main_layout)
 
     def create_title(self, title_name):
-            title = QLabel(title_name)
-            font = title.font()
-            font.setPointSize(30)
-            title.setFont(font)
-            title.setAlignment(
-                Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop
-            )
-            self.main_layout.addWidget(title)
+        title = QLabel(title_name)
+        font = title.font()
+        font.setPointSize(30)
+        title.setFont(font)
+        title.setAlignment(
+            Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop
+        )
+        self.main_layout.addWidget(title)
+
+    def create_overview(self, overview):
+        pass
+        # overview_layout = QVBoxLayout(overview)
+        # self.main_layout.addWidget(overview_layout)
 
     def create_table(self):
         self.table = PercentTableView()

@@ -12,7 +12,8 @@ def calc_profit_pos(df, pos_name: str) -> float:
     taken_profit = 0.0
 
 
-    for i in df_pos.index:
+    # for i in df_pos.index:
+    for i, _ in df_pos.sort_values(["Datum", "Tijd"]).iterrows():
         num_transaction = df_pos['Aantal'][i]
         if num_transaction > 0:
             total_value_buy += -(df_pos['Waarde'][i])
@@ -26,8 +27,8 @@ def calc_profit_pos(df, pos_name: str) -> float:
             # num transactions are a negative values. To substract it with the average order
             # it has to be cobverted to a positive
             taken_profit += (df_pos['Waarde'][i] - avg_order * (- num_transaction))
-            num_stocks -= num_transaction
-            total_value_buy -= avg_order * num_transaction
+            num_stocks += num_transaction
+            total_value_buy += avg_order * num_transaction
     
     assert(num_stocks >= 0 and total_value_buy >= 0)
     return taken_profit
@@ -50,8 +51,11 @@ def calc_profit_total(df, all_positions) -> float:
 if __name__ == '__main__':
     print("Running profits.py")
     print("________________________")
-    transaction_data = create_df("C:/Introgreen/Nuttig/Programming For fun/Transactions.csv")
+    transaction_data = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
     all_positions = find_all_positions(transaction_data)
+    for pos in all_positions:
+        print(pos, calc_profit_pos(transaction_data, pos))
 
     total_profit = calc_profit_total(transaction_data, all_positions)
     print(f"total taken profit/lose of my portfolio = {total_profit}")
+    print(f"total taken profit/lose of my portfolio minus multiplan = {total_profit - 192.81}")
