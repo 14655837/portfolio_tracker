@@ -110,6 +110,11 @@ class pie_page(QWidget):
         png = option + ".png"
         folder = "pie_figures"
         path = BASE_DIR / folder / png
-        pixmap = QPixmap(path)
-        self.image_label.setPixmap(pixmap)
-        return pixmap
+        if os.path.exists(path):
+            pixmap = QPixmap(path)
+            self.image_label.setPixmap(pixmap)
+            return pixmap
+        else:
+            #TODO: ADD ELSE!
+            return
+        

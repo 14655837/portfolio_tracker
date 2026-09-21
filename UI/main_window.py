@@ -94,3 +94,4 @@ def run_app(transactions_file_path):
     window.show()
 
     sys.exit(app.exec())
+    

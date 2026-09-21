@@ -75,3 +75,4 @@ if __name__ == "__main__":
         run_portfolio("C:/Introgreen/Nuttig/Programming For fun/Transactions.csv")
     else:
         run_app(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
+        

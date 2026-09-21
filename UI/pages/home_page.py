@@ -1,7 +1,8 @@
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout,
     QPushButton, QLabel, QHBoxLayout,
-    QApplication, QTableView, QStackedWidget
+    QApplication, QTableView, QStackedWidget,
+    QTableView
 )
 from PySide6.QtCore import QSize, Qt, QAbstractTableModel
 from portfolio_tracker.UI.layout_color import Color
@@ -9,6 +10,7 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 from PySide6.QtGui import QPixmap, QColor
 from pathlib import Path
+import pandas as pd
 import sys
 import os
 
@@ -48,7 +50,7 @@ def perf_figure(option: str):
     
     return pixmap
 
-class TableModel(QAbstractTableModel):
+class TableModelDF(QAbstractTableModel):
     def __init__(self, data):
         super().__init__()
         self._data = data
@@ -71,6 +73,8 @@ class TableModel(QAbstractTableModel):
                     return QColor("red")
                 elif profit > 0:
                     return QColor("green")
+                else:
+                    return QColor("black")
         else:
             return None
 
@@ -88,6 +92,42 @@ class TableModel(QAbstractTableModel):
                 return str(self._data.index[section])
         return None
 
+class TableModelLists(QAbstractTableModel):
+    def __init__(self, data):
+        super().__init__()
+        self._data = data
+
+    def data(self, index, role):
+        if role == Qt.DisplayRole:
+            # See below for the nested-list data structure.
+            # .row() indexes into the outer list,
+            # .column() indexes into the sub-list
+            if index.column() == 1:
+                return str(self._data[index.row()][1])
+            else:
+                return self._data[index.row()][index.column()]
+        if role == Qt.ItemDataRole.ForegroundRole:
+            if index.column() == 1:
+                if (type(self._data[index.row()][1]) in [float, int] or 
+                    type(self._data[index.row()][1]) == str and self._data[index.row()][1].isnumeric):
+                    value = float(self._data[index.row()][1])
+                    if value < 0:
+                        return QColor("red")
+                    elif value > 0:
+                        return QColor("green")
+                    else:
+                        return QColor("black")
+
+    def rowCount(self, index):
+        # The length of the outer list.
+        return len(self._data)
+
+    def columnCount(self, index):
+        # The following takes the first sub-list, and returns
+        # the length (only works if all rows are an equal length)
+        return len(self._data[0])
+
+
 class PercentTableView(QTableView):
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -104,39 +144,7 @@ class home_page(QWidget):
         page = QWidget()
         self.main_layout = QVBoxLayout(page)
 
-        page.setLayout(self.main_layout)
-        
-        self.create_title("Portofolio Overview")
-
-        #self.create_overview(overview)
-
-        self.add_figures()
-
-        self.button_more_pie_plots() 
-        # Add the list with the current stocks and the all time performance
-        self.create_table()
-        self.setLayout(self.main_layout)
-
-    def create_title(self, title_name):
-        title = QLabel(title_name)
-        font = title.font()
-        font.setPointSize(30)
-        title.setFont(font)
-        title.setAlignment(
-            Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop
-        )
-        self.main_layout.addWidget(title)
-
-    def create_overview(self, overview):
-        pass
-        # overview_layout = QVBoxLayout(overview)
-        # self.main_layout.addWidget(overview_layout)
-
-    def create_table(self):
-        self.table = PercentTableView()
-        self.model = TableModel(self.insights)
-        self.table.setModel(self.model)
-        self.table.setStyleSheet("""
+        self.table_style = ("""
             QTableView {
                 background-color: #1e1e2e;
                 alternate-background-color: #2a2a3c;
@@ -160,6 +168,43 @@ class home_page(QWidget):
             }
         """)
 
+        page.setLayout(self.main_layout)
+        
+        self.create_title("Portofolio Overview")
+        self.layout2 = QHBoxLayout()
+        self.add_figures()
+        self.create_overview(overview)
+        self.main_layout.addLayout(self.layout2)
+
+        # Add the list with the current stocks and the all time performance
+        self.create_table()
+        self.setLayout(self.main_layout)
+
+    def create_title(self, title_name):
+        title = QLabel(title_name)
+        font = title.font()
+        font.setPointSize(30)
+        title.setFont(font)
+        title.setAlignment(
+            Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop
+        )
+        self.main_layout.addWidget(title)
+
+    def create_overview(self, overview):
+        overview_list = [[key, round(value, 2)] for key, value in overview.items()]
+        print(overview_list)
+        dict_table = QTableView()
+        dict_model = TableModelLists(overview_list)
+        dict_table.setModel(dict_model)
+        dict_table.setStyleSheet(self.table_style)
+        self.layout2.addWidget(dict_table)
+
+    def create_table(self):
+        self.table = PercentTableView()
+        self.model = TableModelDF(self.insights)
+        self.table.setModel(self.model)
+        self.table.setStyleSheet(self.table_style)
+
         self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setVisible(False)
         self.main_layout.addWidget(self.table)
@@ -171,7 +216,8 @@ class home_page(QWidget):
         perf_plot = QLabel("Performance")
         pixmap_perf = perf_figure("Your portofolio vs S&P 500")
         if pixmap_perf:
-            perf_plot.setPixmap(pixmap_perf.scaled(needed_width, needed_width, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+            perf_plot.setPixmap(pixmap_perf.scaled(needed_width * 2, 
+                    needed_width, Qt.KeepAspectRatio, Qt.SmoothTransformation))
             images_layout.addWidget(perf_plot)
         
         pie_plot = QLabel("Spread")
@@ -181,6 +227,7 @@ class home_page(QWidget):
             images_layout.addWidget(pie_plot)
 
         self.main_layout.addLayout(images_layout)
+        self.button_more_pie_plots()
 
     def button_more_pie_plots(self):
         self.more_pie_but = QPushButton("More pie plots")
