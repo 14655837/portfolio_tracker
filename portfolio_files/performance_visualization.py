@@ -18,15 +18,18 @@ from .performance_if_etf import all_input_to_etf, all_input_to_etf_nochange
 PROJECT_DIR = str(Path(__file__).resolve().parent.parent)
 
 def calc_relative_performance(real_date: np.array, only_input_data: np.array) -> np.array:
-    if not all(only_input_data != 0):
-        print("0 inside func")
-        return np.array([0])
-    return (real_date - only_input_data) / only_input_data * 100
+    # return (real_date - only_input_data) / only_input_data * 100
+    return np.divide(
+                        (real_date - only_input_data),
+                        only_input_data,
+                        out=np.zeros_like(only_input_data, dtype=float),
+                        where=only_input_data != 0
+                    ) * 100
 
 def calc_relative_performance_spec_start(real_date: np.array, only_input_data: np.array, time: str) -> np.array:
-    if not all(only_input_data != 0):
-        print("0 inside func")
-        return np.array([0])
+    # if not all(only_input_data != 0):
+    #     print("0 inside func")
+    #     return np.array([0])
     
     options = {'All': None, '5 year': 365 * 5, '1 year': 365, 'ytd': None, '1 month': 31, '1 week': 7, '1 day': 1}
     if time not in options:
@@ -40,12 +43,14 @@ def calc_relative_performance_spec_start(real_date: np.array, only_input_data: n
     options['ytd'] = time_change_ytd
 
     if time == 'All':
-        performance = (real_date - only_input_data) / only_input_data * 100
+        #performance = (real_date - only_input_data) / only_input_data * 100
+        performance = calc_relative_performance(real_date, only_input_data)
     else:
-        performance_total = (real_date - only_input_data) / only_input_data * 100
+        #performance_total = (real_date - only_input_data) / only_input_data * 100
+        performance_total = calc_relative_performance(real_date, only_input_data)
         days = options[time]
-        start = performance_total[-days]
-        performance = performance_total[-days:] - start
+        #start = performance_total[-days]
+        performance = performance_total[-days:]
     return performance
 
 def plot_performance(performance_data: np.array, title: str) -> None:
@@ -96,14 +101,27 @@ if __name__ == '__main__':
     print(original_input)
     averages = avg_array_axis0(all_values_all_stocks)
     averages_initial = avg_array_axis0(original_input)
-    performance = calc_relative_performance_spec_start(averages, averages_initial, '1 year')
-    print(performance)
+    performance = calc_relative_performance_spec_start(averages, averages_initial, 'All')
     plot_portfolio_perf(performance)
 
     # ETF:
     data_if_sandp = np.array(all_input_to_etf(df, 'VUSA.AS', all_dates, start_date, today))
     only_input_data = all_input_to_etf_nochange(df, all_dates)
-    performance_etf = calc_relative_performance_spec_start(data_if_sandp, only_input_data, '1 year')
+    performance_etf = calc_relative_performance_spec_start(data_if_sandp, only_input_data, 'All')
     plot_portfolio_etf(performance_etf, etf_name= "S&P 500")
 
     compare_perf_to_etf(performance, performance_etf, "S&P 500")
+
+    data_if_vwrl = np.array(all_input_to_etf(df, 'VWRL.AS', all_dates, start_date, today))
+    only_input_data = all_input_to_etf_nochange(df, all_dates)
+    performance_vwrl = calc_relative_performance_spec_start(data_if_vwrl, only_input_data, 'All')
+    plot_portfolio_etf(performance_vwrl, etf_name= "All World")
+
+    compare_perf_to_etf(performance, performance_vwrl, "All World")
+
+    data_if_AEX = np.array(all_input_to_etf(df, 'IAEX.AS', all_dates, start_date, today))
+    only_input_data = all_input_to_etf_nochange(df, all_dates)
+    performance_AEX = calc_relative_performance_spec_start(data_if_AEX, only_input_data, 'All')
+    plot_portfolio_etf(performance_AEX, etf_name= "AEX")
+
+    compare_perf_to_etf(performance, performance_AEX, "AEX")

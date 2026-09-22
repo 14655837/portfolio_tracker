@@ -56,12 +56,12 @@ class perf_fig_page(QWidget):
 
         self.performance_fig_page.addLayout(button_row)
 
-        # self.btn_performance.clicked.connect(lambda: self.pie_figure("pie_plot_all"))
-        # self.btn_SandP500.clicked.connect(lambda: self.pie_figure("stock_vs_etf"))
-        # self.btn_all_world.clicked.connect(lambda: self.pie_figure("pie_plot_country"))
-        # self.btn_AEX.clicked.connect(lambda: self.pie_figure("pie_plot_sectors"))
+        self.btn_performance.clicked.connect(lambda: self.pie_figure("Performance of your portfolio in %"))
+        self.btn_SandP500.clicked.connect(lambda: self.pie_figure("Your portofolio vs S&P 500"))
+        self.btn_all_world.clicked.connect(lambda: self.pie_figure("Your portofolio vs All World"))
+        self.btn_AEX.clicked.connect(lambda: self.pie_figure("Your portofolio vs AEX"))
 
-        #self.btn_performance.click()
+        self.btn_performance.click()
 
     def pie_figure(self, option: str):
         #TODO: Add check so there won't come an error
@@ -73,6 +73,7 @@ class perf_fig_page(QWidget):
             self.image_label.setPixmap(pixmap)
             return pixmap
         else:
+            print("Path does not exist")
             #TODO: ADD ELSE!
             return
         
