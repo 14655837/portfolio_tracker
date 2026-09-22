@@ -192,7 +192,6 @@ class home_page(QWidget):
 
     def create_overview(self, overview):
         overview_list = [[key, round(value, 2)] for key, value in overview.items()]
-        print(overview_list)
         dict_table = QTableView()
         dict_model = TableModelLists(overview_list)
         dict_table.setModel(dict_model)
@@ -227,12 +226,15 @@ class home_page(QWidget):
             images_layout.addWidget(pie_plot)
 
         self.main_layout.addLayout(images_layout)
-        self.button_more_pie_plots()
+        self.buttons_more_plots_pages()
 
-    def button_more_pie_plots(self):
+    def buttons_more_plots_pages(self):
         self.more_pie_but = QPushButton("More pie plots")
+        self.more_perf_but = QPushButton("More performance plots")
         h_layout = QHBoxLayout()
-        h_layout.addStretch(3)
+        h_layout.addStretch(1)
+        h_layout.addWidget(self.more_perf_but)
+        h_layout.addStretch(2)
         h_layout.addWidget(self.more_pie_but)
         h_layout.addStretch(1)
         self.main_layout.addLayout(h_layout)

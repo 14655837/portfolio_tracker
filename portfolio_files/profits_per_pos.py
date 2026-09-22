@@ -19,6 +19,7 @@ def average_order_price(df, index_per_pos):
     """Calculates the average buy price per position (in euros), and the total buys price to be able to 
     compare the current price with it and see the profit/lose per positon"""
     indexes = list(index_per_pos.values())
+    #print(index_per_pos)
     pos = list(index_per_pos.keys())
     order_price_dict = dict()
     total_buy_price = dict()
@@ -36,15 +37,14 @@ def average_order_price(df, index_per_pos):
                 pos_transactions.append((change, num_stock))
             else:
                 neg_transactions.append((change, num_stock))
-
         num_bought_stocks = sum([trans[1] for trans in pos_transactions])
-        avrg_stock_price = sum([trans[0] for trans in pos_transactions]) / num_bought_stocks
+        avg_stock_price = sum([trans[0] for trans in pos_transactions]) / num_bought_stocks
         # num_sold_stocks is changed to pos, to make it more natural to work with
         #   originally it was minus, because the change of number of stock was negative, since it was sold
         num_sold_stocks = -sum([trans[1] for trans in neg_transactions])
-        average_price = (num_bought_stocks - num_sold_stocks) * avrg_stock_price
+        average_price = (num_bought_stocks - num_sold_stocks) * avg_stock_price
 
-        order_price_dict[pos[i]] = avrg_stock_price
+        order_price_dict[pos[i]] = avg_stock_price
         total_buy_price[pos[i]] = average_price
 
     return order_price_dict, total_buy_price
@@ -52,7 +52,10 @@ def average_order_price(df, index_per_pos):
 def print_profit(current_price: float, total_buy, name: str) -> None:
     """"""
     profit = current_price - total_buy
-    procentual = profit / total_buy * 100
+    if total_buy == 0:
+        procentual = 0
+    else:
+        procentual = profit / total_buy * 100
     print(f"Profit {name} = € {profit:.2f}")
     print(f"Procentual profit {name} = {procentual:.2f} %")
     print("-------------------------------------------------")

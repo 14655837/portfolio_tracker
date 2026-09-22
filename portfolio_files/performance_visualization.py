@@ -78,7 +78,7 @@ if __name__ == '__main__':
     print("Running performance_visualization.py")
     print("_______________________________________")
 
-    df = create_df("C:/Introgreen/Nuttig/Programming For fun/Transactions.csv")
+    df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
     today = find_today()
     start_date = find_start_date_port(df)
     start_date_port = find_start_date_port(df)
@@ -92,9 +92,12 @@ if __name__ == '__main__':
     # Portfolio 
     all_positons = find_all_positions(df)
     all_values_all_stocks, original_input = portfolio_input_and_value(df, all_positons, num_dates, all_dates, eurusd_data, start_date)
+    print(all_values_all_stocks)
+    print(original_input)
     averages = avg_array_axis0(all_values_all_stocks)
     averages_initial = avg_array_axis0(original_input)
     performance = calc_relative_performance_spec_start(averages, averages_initial, '1 year')
+    print(performance)
     plot_portfolio_perf(performance)
 
     # ETF:

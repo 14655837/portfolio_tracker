@@ -83,10 +83,12 @@ def create_df(name_file: str) -> pd.core.frame.DataFrame:
     df = prepare_transacions(df)
     df = change_names_to_abbrivations(df)
     df = date_to_date_type(df)
+    df = df.sort_values(by='Datum')
+    df = df.reset_index(drop=True)
     return df
 
 if __name__ == "__main__":
     print("Running get_portfilio.py")
     print("_________________________")
-    df = create_df("C:/Introgreen/Nuttig/Programming For fun/Transactions.csv")
+    df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
     print(df.head())

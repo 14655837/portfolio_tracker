@@ -21,7 +21,6 @@ def all_transactions_to_num_etf(df, data_etf: dict, all_dates: list) -> np.array
             tracker.append(tracker[-1] + num_append)
         else:
             tracker.append(tracker[-1])
-
     #Since tracker was initialized with a zero at index 0, to be able to call
     # the previous value of the list, also if there was no previous, the first index
     # isn't part of the real list and shouldn't be part of the output.
@@ -51,7 +50,7 @@ def all_input_to_etf(df, etf_name: str, all_dates: list, start_date, today) -> l
     data_etf = insert_all_dates_etf(data_etf, all_dates)
     return all_transactions_to_num_etf(df, data_etf, all_dates) * np.array(list(data_etf.values()))
 
-def all_input_to_etf_nochange(df,  all_dates: list) -> np.array:
+def all_input_to_etf_nochange(df, all_dates: list) -> np.array:
     """"""
     tracker = [0]
     transaction_dates = df['Datum'].values
@@ -76,7 +75,7 @@ if __name__ == '__main__':
     print("Running performance_if_etf.py")
     print("______________________________")
 
-    df = create_df("C:/Introgreen/Nuttig/Programming For fun/Transactions.csv")
+    df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
     today = find_today()
     start_date = find_start_date_port(df)
     num_dates = find_num_dates(today, start_date)
@@ -84,9 +83,10 @@ if __name__ == '__main__':
     ticker_currency = give_ticker_eur_used()
     eurusd_data = find_all_eur_usd(ticker_currency, num_dates, start_date)
 
-    data_if_sandp = np.array(all_input_to_etf(df, 'VUSA.AS', all_dates))
+    data_if_sandp = np.array(all_input_to_etf(df, 'VUSA.AS', all_dates, start_date, today))
     only_input_data = all_input_to_etf_nochange(df, all_dates)
     print(len(data_if_sandp), len(only_input_data))
+
     change_data_frame = (data_if_sandp - only_input_data) / only_input_data * 100
     print(len(change_data_frame) == num_dates)
     print(change_data_frame[:5])

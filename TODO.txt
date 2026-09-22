@@ -1,13 +1,17 @@
 TODO List:
 
 Create application!
-	Make the list with all the current positions, the sizes and the profit/ loss
-	Make it possible to press on the pie chert and pick other pie charts
+	Make the list with all the current positions, the sizes and the profit/ loss : CHECK
+	Make it possible to press on the pie chert and pick other pie charts : CHECK
 	Make it possible to press on the performance chart and pick another Index
 
 Fix new file of DeGiro
 	Create a sheet myself, with only the usefull columns, remove the rest
 	Create a dict or scheme with all the old names and the short names that yf uses (with multiple options maybe)
+
+Fix placemants of the different parts of the application
+
+Fix the color in performance table -> Maybe change the table to one of pd.df
 
 Create putting in transactions (buy & sell) by hand
 Create watchlist with daily trend and trend since added in watchlist

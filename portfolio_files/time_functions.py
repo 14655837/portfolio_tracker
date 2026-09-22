@@ -76,7 +76,7 @@ def decide_ytd(current_date: datetime) -> datetime:
     year = current_date.year
     return datetime(year, 1, 1)
 
-def decide_start_date(time: str, port_start_date: str) -> str:
+def decide_start_date(time: str, port_start_date) -> str:
     """Returns a date that is used as start date. This is used for example to determine
     how long the figures shoudl be. E.g. All, 1Y, 1 month
     
@@ -94,7 +94,7 @@ def decide_start_date(time: str, port_start_date: str) -> str:
     current_date = str(datetime.today() + timedelta(days=-3)).split()[0]
     current_date = datetime.strptime(current_date, '%Y-%m-%d')
 
-    port_start_date = datetime.strptime(port_start_date, "%Y-%m-%d")
+    #port_start_date = datetime.strptime(port_start_date, "%Y-%m-%d")
     time_change_all = timedelta((current_date - port_start_date).days)
     ytd_date = decide_ytd(current_date)
     time_change_ytd = (current_date - ytd_date).days
@@ -127,19 +127,20 @@ def find_start_date_port(df: pd.core.frame.DataFrame) -> datetime:
     #TODO: Make test at start that controls if this is the case
     if 'Datum' not in df.columns:
         print("Wrong df input")
-    start_date = df['Datum'][0]
-    start_date_datatimetype = datetime.strptime(start_date, '%d-%m-%Y')
-    start_date = start_date_datatimetype.strftime('%Y-%m-%d')
+        return
+    start_date = min(df['Datum'])
+    # start_date_datatimetype = datetime.strptime(start_date, '%d-%m-%Y')
+    # start_date = start_date_datatimetype.strftime('%Y-%m-%d')
     return start_date
 
 def find_num_dates(today: str, start_date: datetime) -> int:
-    num_of_dates = (datetime.strptime(today, '%Y-%m-%d')- datetime.strptime(start_date, '%Y-%m-%d')).days
-    return num_of_dates
+    # num_of_dates = (datetime.strptime(today, '%Y-%m-%d')- datetime.strptime(start_date, '%Y-%m-%d')).days
+    num_of_dates = datetime.strptime(today, '%Y-%m-%d') - start_date
+    return num_of_dates.days
 
-def find_all_dates(num_of_dates: int, start_date: str) -> list:
+def find_all_dates(num_of_dates: int, start_date: datetime) -> list:
     """Retunrs a list of all the dates between the start date and today"""
-    start_date_datatimetype = datetime.strptime(start_date, '%Y-%m-%d')
-    all_dates = [date_with_time_to_str(str(start_date_datatimetype + timedelta(days=i))) for i in range(num_of_dates)]
+    all_dates = [date_with_time_to_str(str(start_date + timedelta(days=i))) for i in range(num_of_dates)]
     assert(len(all_dates) == num_of_dates)
     return all_dates
 
