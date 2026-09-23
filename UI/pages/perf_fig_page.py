@@ -32,11 +32,13 @@ class perf_fig_page(QWidget):
         self.image_label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         self.performance_fig_page.addWidget(self.image_label)
 
+        self.value_vs_initial = QPushButton("Value vs initial")
         self.btn_performance = QPushButton("Performance")
         self.btn_SandP500 = QPushButton("Performance vs S&P 500")
         self.btn_all_world = QPushButton("Performance vs All World")
         self.btn_AEX = QPushButton("Performance vs AEX")
 
+        self.value_vs_initial.setCheckable(True)
         self.btn_performance.setCheckable(True)
         self.btn_SandP500.setCheckable(True)
         self.btn_all_world.setCheckable(True)
@@ -44,11 +46,13 @@ class perf_fig_page(QWidget):
 
         self.chart_group = QButtonGroup(self)
         self.chart_group.setExclusive(True)
+        self.chart_group.addButton(self.value_vs_initial)
         self.chart_group.addButton(self.btn_performance)
         self.chart_group.addButton(self.btn_SandP500)
         self.chart_group.addButton(self.btn_all_world)
         self.chart_group.addButton(self.btn_AEX)
 
+        button_row.addWidget(self.value_vs_initial)
         button_row.addWidget(self.btn_performance)
         button_row.addWidget(self.btn_SandP500)
         button_row.addWidget(self.btn_all_world)
@@ -56,12 +60,13 @@ class perf_fig_page(QWidget):
 
         self.performance_fig_page.addLayout(button_row)
 
+        self.value_vs_initial.clicked.connect(lambda: self.pie_figure("Value vs invested capital"))
         self.btn_performance.clicked.connect(lambda: self.pie_figure("Performance of your portfolio in %"))
         self.btn_SandP500.clicked.connect(lambda: self.pie_figure("Your portofolio vs S&P 500"))
         self.btn_all_world.clicked.connect(lambda: self.pie_figure("Your portofolio vs All World"))
         self.btn_AEX.clicked.connect(lambda: self.pie_figure("Your portofolio vs AEX"))
 
-        self.btn_performance.click()
+        self.value_vs_initial.click()
 
     def pie_figure(self, option: str):
         #TODO: Add check so there won't come an error
