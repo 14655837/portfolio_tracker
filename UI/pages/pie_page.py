@@ -21,11 +21,6 @@ from portfolio_tracker.portfolio_files.positions import find_all_positions, give
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent    
 
-from PySide6.QtWidgets import QLabel
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QPixmap
-
-
 class ImageLabel(QLabel):
     def __init__(self, parent=None):
         super().__init__(parent)

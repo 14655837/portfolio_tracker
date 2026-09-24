@@ -17,4 +17,6 @@ Create watchlist with daily trend and trend since added in watchlist
 
 Put treemap in application
 
+Add stock splits in it! Can be done with Ticker.info!
+
 Improve and make new tests!
