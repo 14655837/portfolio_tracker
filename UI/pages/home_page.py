@@ -108,8 +108,8 @@ class TableModelLists(QAbstractTableModel):
                 return self._data[index.row()][index.column()]
         if role == Qt.ItemDataRole.ForegroundRole:
             if index.column() == 1:
-                if (type(self._data[index.row()][1]) in [float, int] or 
-                    type(self._data[index.row()][1]) == str and self._data[index.row()][1].isnumeric):
+                raw_value = self._data[index.row()][1]
+                if isinstance(raw_value, (float, int)) or (isinstance(raw_value, str) and raw_value.replace('.', '', 1).lstrip('-').isnumeric()):
                     value = float(self._data[index.row()][1])
                     if value < 0:
                         return QColor("red")
@@ -126,7 +126,6 @@ class TableModelLists(QAbstractTableModel):
         # The following takes the first sub-list, and returns
         # the length (only works if all rows are an equal length)
         return len(self._data[0])
-
 
 class PercentTableView(QTableView):
     def resizeEvent(self, event):

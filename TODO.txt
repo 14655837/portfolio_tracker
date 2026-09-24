@@ -11,9 +11,10 @@ Fix new file of DeGiro
 
 Fix placemants of the different parts of the application
 
-Fix the color in performance table -> Maybe change the table to one of pd.df
-
 Create putting in transactions (buy & sell) by hand
+
 Create watchlist with daily trend and trend since added in watchlist
-Create new plot of Heatmap
+
+Put treemap in application
+
 Improve and make new tests!
