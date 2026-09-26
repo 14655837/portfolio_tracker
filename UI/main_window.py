@@ -23,6 +23,7 @@ from portfolio_tracker.UI.pages.home_page import home_page
 from portfolio_tracker.UI.pages.pie_page import pie_page
 from portfolio_tracker.UI.pages.perf_fig_page import perf_fig_page
 from portfolio_tracker.UI.pages.treemap_page import treemap_page
+from portfolio_tracker.UI.pages.add_transaction_page import add_transaction
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -48,11 +49,13 @@ class main_window(QMainWindow):
         self.pie_page = pie_page()
         self.performance_fig_page = perf_fig_page()
         self.treemap_page = treemap_page()
+        self.add_transaction_page = add_transaction()
 
         self.stack.addWidget(self.home_page) # index 0
         self.stack.addWidget(self.pie_page) # index 1
         self.stack.addWidget(self.performance_fig_page) # index 2
-        self.stack.addWidget(self.treemap_page)
+        self.stack.addWidget(self.treemap_page) # index 3
+        self.stack.addWidget(self.add_transaction_page) # index 4
 
         self.home_page.more_pie_but.clicked.connect(lambda: self.stack.setCurrentIndex(1))
         self.pie_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
@@ -62,6 +65,9 @@ class main_window(QMainWindow):
 
         self.home_page.treemap_but.clicked.connect(lambda: self.stack.setCurrentIndex(3))
         self.treemap_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
+
+        self.home_page.add_transact_but.clicked.connect(lambda: self.stack.setCurrentIndex(4))
+        self.add_transaction_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
 
     def create_data(self):
         all_positions = find_all_positions(self.df)

@@ -3,7 +3,7 @@ TODO List:
 Create application!
 	Make the list with all the current positions, the sizes and the profit/ loss : CHECK
 	Make it possible to press on the pie chert and pick other pie charts : CHECK
-	Make it possible to press on the performance chart and pick another Index
+	Make it possible to press on the performance chart and pick another Index: Check
 
 Fix new file of DeGiro
 	Create a sheet myself, with only the usefull columns, remove the rest
@@ -17,6 +17,19 @@ Create watchlist with daily trend and trend since added in watchlist
 
 Put treemap in application
 
-Add stock splits in it! Can be done with Ticker.info!
+Add the handling of stock splits in it! Can be done with Ticker.info!
+
+Make the plots working inside the application! (so it can reload)
+
+Do something with a cache so it can run faster!
+
+Dividend page
 
 Improve and make new tests!
+
+Wat is nodig voor MPV?
+
+Oke layout
+Make it workable for forend (add transactions file and manual
+Handle stock splits
+Some sort of cache that you don't have to reuplode every time!
