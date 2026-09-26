@@ -6,10 +6,10 @@ from .get_portfolio import create_df
 from .currency import eur_usd_on_dates, give_ticker_eur_used
 
 
-def dividends_per_pos(df: pd.core.frame.DataFrame, pos_name: str) -> np.array:
+def dividends_per_pos(df: pd.core.frame.DataFrame, pos_name: str) -> tuple[dict, np.array]:
     """Assumes a df of the transactions in Dutch.
     
-    Finds all the dividedns since buy of the stock
+    Finds all the dividends since buy of the stock
     """
     # filter df to only relevant stock
     df_stock = df[df['Product'] == pos_name].copy()
@@ -41,19 +41,25 @@ def dividends_per_pos(df: pd.core.frame.DataFrame, pos_name: str) -> np.array:
         tracker_list.append(num_stocks)
 
     tracker_list = np.array(tracker_list)
-    dividend_per_time = np.array(dividend_data.values)
+    #dividend_per_time = np.array(dividend_data.values)
 
-    assert(len(tracker_list) == len(dividend_per_time))
+    assert(len(tracker_list) == len(dividend_data.values))
     assert(all(tracker_list >= 0))
 
-    if len(dividend_data) > 0 and ticker.info.get("currency") == "USD":
-            #TODO: GET USD ARRAY
+    if len(dividend_data.values) > 0 and ticker.info.get("currency") == "USD":
             ticker_eur_usd = give_ticker_eur_used()
             eur_usd = eur_usd_on_dates(ticker_eur_usd, relevant_dates, usd_eur=True)
             eur_usd = np.array(list(eur_usd.values()))
-            return tracker_list * dividend_per_time * eur_usd
+            values = np.array(list(dividend_data.values)) * eur_usd
 
-    return tracker_list * dividend_per_time
+            keys = list(dividend_data.keys())
+            new_dividend_data = dict()
+            for i in range(len(keys)):
+                new_dividend_data[keys[i]] = values[i]
+            dividend_data = new_dividend_data
+    if type(dividend_data) != dict:
+        dividend_data = dict(dividend_data)
+    return dividend_data, tracker_list
 
 def dividends_all_positions(df: pd.core.frame.DataFrame) -> dict:
     all_positions = list(set(df['Product'].values))
@@ -68,12 +74,16 @@ def dividends_all_positions(df: pd.core.frame.DataFrame) -> dict:
     assert(len(dividend_info) == len(all_positions))
     return dividend_info
 
-#TODO: REMOVE FUNCTION!
-def calc_total_div(dividend_info: dict) -> float:
+def calc_total_div(dividend_data: dict) -> float:
     """Assumes a df of the transactions in Dutch.
     
     Calculates the dividend of all the positions together"""
-    return sum([sum(info) for info in dividend_info.values()])
+    sum_dividends = 0
+    positions = list(dividend_data.keys())
+    for pos in positions:
+        data, num = dividend_data[pos]
+        sum_dividends += sum(np.array(list(data.values())) * np.array(num))
+    return sum_dividends
 
 if __name__ == "__main__":
     print("Running dividend.py")
@@ -82,14 +92,7 @@ if __name__ == "__main__":
     transaction_data = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
     pos = 'MSFT'
 
-    # for pos in set(transaction_data["Product"]):
-    #     print(pos, ":  ")
-    #     print(dividends_per_pos(transaction_data, pos))
-
-    # div_pos1 = dividends_per_pos(transaction_data, pos)
-    # print(f"Dividends earned on {pos}: {div_pos1}")
     dividends = dividends_all_positions(transaction_data)
-    print(dividends)
     sum_of_dividends = calc_total_div(dividends)
     print(f"Dividends earned thusfar: {sum_of_dividends}")
 

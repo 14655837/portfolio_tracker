@@ -24,6 +24,7 @@ from portfolio_tracker.UI.pages.pie_page import pie_page
 from portfolio_tracker.UI.pages.perf_fig_page import perf_fig_page
 from portfolio_tracker.UI.pages.treemap_page import treemap_page
 from portfolio_tracker.UI.pages.add_transaction_page import add_transaction
+from portfolio_tracker.UI.pages.dividend_page import dividend_page
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -39,8 +40,6 @@ class main_window(QMainWindow):
         self.create_overview_dict()
 
         self.setFixedSize(QSize(800, 800))
-        # central = QWidget()
-        # self.setCentralWidget(central)
         self.stack = QStackedWidget()
         self.setCentralWidget(self.stack)
 
@@ -50,12 +49,14 @@ class main_window(QMainWindow):
         self.performance_fig_page = perf_fig_page()
         self.treemap_page = treemap_page()
         self.add_transaction_page = add_transaction()
+        self.dividend_page = dividend_page(self.dividend_data)
 
         self.stack.addWidget(self.home_page) # index 0
         self.stack.addWidget(self.pie_page) # index 1
         self.stack.addWidget(self.performance_fig_page) # index 2
         self.stack.addWidget(self.treemap_page) # index 3
         self.stack.addWidget(self.add_transaction_page) # index 4
+        self.stack.addWidget(self.dividend_page) # index 5
 
         self.home_page.more_pie_but.clicked.connect(lambda: self.stack.setCurrentIndex(1))
         self.pie_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
@@ -68,6 +69,9 @@ class main_window(QMainWindow):
 
         self.home_page.add_transact_but.clicked.connect(lambda: self.stack.setCurrentIndex(4))
         self.add_transaction_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
+
+        self.home_page.dividend_but.clicked.connect(lambda: self.stack.setCurrentIndex(5))
+        self.dividend_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
 
     def create_data(self):
         all_positions = find_all_positions(self.df)
@@ -95,8 +99,8 @@ class main_window(QMainWindow):
         self.insights = self.insights.rename(columns = {"Profit_new_format": "Profit"})
 
     def create_dividend_data(self):
-        self.dividend = dividends_all_positions(self.df)
-        self.total_dividends = calc_total_div(self.dividend)
+        self.dividend_data = dividends_all_positions(self.df)
+        self.total_dividends = calc_total_div(self.dividend_data)
 
     def create_overview_dict(self):
         total_profit = self.profit_cur_pos + self.taken_profits + self.total_dividends
