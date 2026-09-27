@@ -28,7 +28,6 @@ def pie_plot_all(position_dict_sorted: dict) -> None:
         print("Wrong input in pie_plot_all")
         return
     if 0 in position_dict_sorted.values():
-        print("Removing empty items")
         position_dict_sorted = remove_empty_pos_dict(position_dict_sorted)
     plt.figure(figsize=(8, 8))
     plt.pie(position_dict_sorted.values(), labels = position_dict_sorted.keys(), autopct= '%1.1f%%')
@@ -36,43 +35,43 @@ def pie_plot_all(position_dict_sorted: dict) -> None:
     plt.savefig(PROJECT_DIR + '/pie_figures/pie_plot_all.png', dpi=300, bbox_inches='tight')
     plt.close()
 
-def divide_etf_and_stocks(pos_dict: dict, possible_etfs: list) -> list:
-    """This function creates a list that splits the money in ETFs and in stocks.
-    The function is used to create a plot that shows the relative amount in ETFs vs stocks
+# def divide_etf_and_stocks(pos_dict: dict, possible_etfs: list) -> list:
+#     """This function creates a list that splits the money in ETFs and in stocks.
+#     The function is used to create a plot that shows the relative amount in ETFs vs stocks
     
-    Input:
-    pos_dict: a dictionary of all the positions (str) as keys and the amount of
-        money currently invested in each positions
-    possible_etfs: a list of strings of possible etfs. This list is used to compare which
-        positions are etfs
+#     Input:
+#     pos_dict: a dictionary of all the positions (str) as keys and the amount of
+#         money currently invested in each positions
+#     possible_etfs: a list of strings of possible etfs. This list is used to compare which
+#         positions are etfs
     
-    output: a list that consists of two values (floats), with the amount of money in ETFs
-        and the amount of money in stocks. Amount of money in ETFs is the first position and 
-        stocks second"""
-    etf_value = sum([pos_dict[pos] for pos in pos_dict.keys() if pos in possible_etfs])
-    non_etf_value = sum(list(pos_dict.values())) - etf_value
-    etf_vs_stock = [etf_value, non_etf_value]
-    return etf_vs_stock
+#     output: a list that consists of two values (floats), with the amount of money in ETFs
+#         and the amount of money in stocks. Amount of money in ETFs is the first position and 
+#         stocks second"""
+#     etf_value = sum([pos_dict[pos] for pos in pos_dict.keys() if pos in possible_etfs])
+#     non_etf_value = sum(list(pos_dict.values())) - etf_value
+#     etf_vs_stock = [etf_value, non_etf_value]
+#     return etf_vs_stock
 
-def pie_plot_etf_vs_stocks(position_dict_sorted) -> None:
-    """ plots all the positions as either stock or etf, to give insight in the relation between
-    etfs and stocks.
+# def pie_plot_etf_vs_stocks(position_dict_sorted) -> None:
+#     """ plots all the positions as either stock or etf, to give insight in the relation between
+#     etfs and stocks.
 
-    precondition: a ordered dictionary with positions (str) and their amount of money (int),
-        ordered on the amount of money"""
-    #check input:
-    first_key = next(iter(position_dict_sorted))
-    if type(first_key) != str or type(position_dict_sorted[first_key]) not in [int, float, np.float64, np.float32]:
-        print("Wrong input in pie_plot_etf_vs_stocks")
-        return
-    etf_vs_stock = divide_etf_and_stocks(position_dict_sorted, possible_etfs)
-    etf_vs_stock_labels = ["ETF", "Stock"]
+#     precondition: a ordered dictionary with positions (str) and their amount of money (int),
+#         ordered on the amount of money"""
+#     #check input:
+#     first_key = next(iter(position_dict_sorted))
+#     if type(first_key) != str or type(position_dict_sorted[first_key]) not in [int, float, np.float64, np.float32]:
+#         print("Wrong input in pie_plot_etf_vs_stocks")
+#         return
+#     etf_vs_stock = divide_etf_and_stocks(position_dict_sorted, possible_etfs)
+#     etf_vs_stock_labels = ["ETF", "Stock"]
 
-    plt.figure(figsize=(8, 8))
-    plt.pie(etf_vs_stock, labels = etf_vs_stock_labels, autopct= '%1.1f%%')
-    plt.title("Percentage in Etf vs percentage in Stocks")
-    plt.savefig(PROJECT_DIR + '/pie_figures/stock_vs_etf.png', dpi=300, bbox_inches='tight')
-    plt.close()
+#     plt.figure(figsize=(8, 8))
+#     plt.pie(etf_vs_stock, labels = etf_vs_stock_labels, autopct= '%1.1f%%')
+#     plt.title("Percentage in Etf vs percentage in Stocks")
+#     plt.savefig(PROJECT_DIR + '/pie_figures/stock_vs_etf.png', dpi=300, bbox_inches='tight')
+#     plt.close()
 
 # Make a way to let the user decide what kind of strategy every position has.
 # Possibilities: GARP (growth at reasonable price), dividend, growth / risk, compound, ETF, widespread (etf), Value, turnaround, other: namely
@@ -118,15 +117,25 @@ def create_stategy_dict(positions_dict: dict, strategy_dict: dict) -> dict:
 
     return new_strategy_dict
 
+def get_type_of_investment(info) -> str:
+    type = info.get("typeDisp")
+    if type == "Cryptocurrency":
+        return "Crypto"
+    elif type == "Equity":
+        return "Stock"
+    else:
+        return type
+
 def get_information(stock_name: str) -> dict:
     """Finds the sector, industry and country of a stock and saves 
     them in a dictionary"""
     ticker = yf.Ticker(stock_name)
     info = ticker.info
+    type = get_type_of_investment(info)
     sector = info.get("sector")
     industry = info.get("industry")
     country = info.get("country")
-    return {"sector": sector, "industry": industry, "country": country}
+    return {"type": type, "sector": sector, "industry": industry, "country": country}
 
 def get_information_all(positions_dict: list) -> dict:
     """Retrievs all the info for the different pie plots for all the stocks"""
@@ -139,19 +148,27 @@ def get_information_all(positions_dict: list) -> dict:
 
 def create_info_dict(all_information: dict, position_sizes_dict: dict, info_type: str) -> dict:
     positions = list(all_information.keys())
-    sectors = {pos: all_information[pos][info_type] for pos in positions}
+    relevant_info = {pos: all_information[pos][info_type] for pos in positions}
     info_value = dict() #variable to save how much money is invested per sector
     for pos in positions:
-        info = sectors[pos]
+        info = relevant_info[pos]
         if info not in info_value:
             info_value[info] = position_sizes_dict[pos]
         else:
             info_value[info] += position_sizes_dict[pos]
-    if None in info_value.keys():
+    if info_type in ["sector", "industry"] and None in info_value.keys():
         info_value["ETF"] = info_value.pop(None)
     return dict(sorted(info_value.items(), key=lambda item: item[1]))
 
-def create_sector_pie_plot(all_information: dict, position_sizes_dict: dict):
+def create_type_pie_plot(all_information: dict, position_sizes_dict: dict) -> None:
+    type_value = create_info_dict(all_information, position_sizes_dict, "type")
+    plt.figure(figsize=(8, 8))
+    plt.pie(type_value.values(), labels = type_value.keys(), autopct= '%1.1f%%')
+    plt.title("Investment type")
+    plt.savefig(PROJECT_DIR + '/pie_figures/pie_plot_type.png', dpi=300, bbox_inches='tight')
+    plt.close()
+
+def create_sector_pie_plot(all_information: dict, position_sizes_dict: dict) -> None:
     sector_value = create_info_dict(all_information, position_sizes_dict, "sector")
     plt.figure(figsize=(8, 8))
     plt.pie(sector_value.values(), labels = sector_value.keys(), autopct= '%1.1f%%')
@@ -159,7 +176,7 @@ def create_sector_pie_plot(all_information: dict, position_sizes_dict: dict):
     plt.savefig(PROJECT_DIR + '/pie_figures/pie_plot_sectors.png', dpi=300, bbox_inches='tight')
     plt.close()
 
-def create_industry_pie_plot(all_information: dict, position_sizes_dict: dict):
+def create_industry_pie_plot(all_information: dict, position_sizes_dict: dict) -> None:
     industry_value = create_info_dict(all_information, position_sizes_dict, "industry")
     plt.figure(figsize=(8, 8))
     plt.pie(industry_value.values(), labels = industry_value.keys(), autopct= '%1.1f%%')
@@ -167,7 +184,7 @@ def create_industry_pie_plot(all_information: dict, position_sizes_dict: dict):
     plt.savefig(PROJECT_DIR + '/pie_figures/pie_plot_industry.png', dpi=300, bbox_inches='tight')
     plt.close()
 
-def create_country_pie_plot(all_information: dict, position_sizes_dict: dict):
+def create_country_pie_plot(all_information: dict, position_sizes_dict: dict) -> None:
     country_value = create_info_dict(all_information, position_sizes_dict, "country")
     plt.figure(figsize=(8, 8))
     plt.pie(country_value.values(), labels = country_value.keys(), autopct= '%1.1f%%')
@@ -211,8 +228,8 @@ if __name__ == "__main__":
     pos_dict_sorted = sort_positions_dict(pos_dict)
 
     pie_plot_all(pos_dict_sorted)
-    pie_plot_etf_vs_stocks(pos_dict_sorted)
     all_info = get_information_all(pos_dict_sorted)
+    create_type_pie_plot(all_info, pos_dict_sorted)
     create_sector_pie_plot(all_info, pos_dict_sorted)
     create_industry_pie_plot(all_info, pos_dict_sorted)
     create_country_pie_plot(all_info, pos_dict_sorted)

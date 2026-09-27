@@ -25,6 +25,10 @@ Do something with a cache so it can run faster!
 
 Dividend page
 
+Add new pie_plots:
+	Currencies
+	Strategy
+
 Improve and make new tests!
 
 Wat is nodig voor MPV?

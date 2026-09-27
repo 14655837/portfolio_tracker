@@ -19,6 +19,7 @@ from portfolio_tracker.portfolio_files.profits_per_pos import prepare_insights, 
 from portfolio_tracker.portfolio_files.time_functions import find_num_dates, find_all_dates, find_start_date_port, find_today, find_tommorow
 from portfolio_tracker.portfolio_files.currency import find_all_eur_usd, give_ticker_eur_used, decide_usd_eur
 from portfolio_tracker.portfolio_files.positions import find_all_positions, give_sorted_pos_dict
+from portfolio_tracker.portfolio_files.dividend import dividends_per_year, div_per_year_plot
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -28,6 +29,12 @@ class dividend_page(QWidget):
         self.page_layout = QVBoxLayout()
         self.back_btn = QPushButton("<- Back to Home")
         self.page_layout.addWidget(self.back_btn)
-        print(dividend_info)
+        self.div_per_year = dividends_per_year(dividend_info)
 
         self.setLayout(self.page_layout)
+
+    def show_div_per_year(self):
+        pass
+
+    def div_per_position(self):
+        pass

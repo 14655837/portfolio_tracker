@@ -93,7 +93,7 @@ class pie_page(QWidget):
         self.pie_page.addLayout(button_row)
 
         self.btn_positions.clicked.connect(lambda: self.pie_figure("pie_plot_all"))
-        self.btn_types.clicked.connect(lambda: self.pie_figure("stock_vs_etf"))
+        self.btn_types.clicked.connect(lambda: self.pie_figure("pie_plot_type"))
         self.btn_country.clicked.connect(lambda: self.pie_figure("pie_plot_country"))
         self.btn_sector.clicked.connect(lambda: self.pie_figure("pie_plot_sectors"))
         self.btn_industry.clicked.connect(lambda: self.pie_figure("pie_plot_industry"))
