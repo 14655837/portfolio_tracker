@@ -1,12 +1,14 @@
 import numpy as np
 import pandas as pd
 import yfinance as yf
-import matplotlib.pyplot as plt 
+import matplotlib.pyplot as plt
+from pathlib import Path
 
 from .time_functions import find_today
 from .get_portfolio import create_df
 from .currency import eur_usd_on_dates, give_ticker_eur_used
 
+PROJECT_DIR = str(Path(__file__).resolve().parent.parent)
 #TODO: Somewhere is a mistake in the calculation of dividends, Try to fix it
 
 def dividends_per_pos(df: pd.core.frame.DataFrame, pos_name: str) -> tuple[dict, np.array]:
@@ -101,7 +103,7 @@ def dividends_per_year(dividend_data: dict) -> dict:
     """Assumes as input the output of the function 
     dividends_all_positions()."""
     positions = list(dividend_data.keys())
-    yearly_div = dict() #tracker of the dividend value every year
+    yearly_div = dict() #tracker of the dividend values every year
 
     for pos in positions:
         data, num = dividend_data[pos]
@@ -116,18 +118,68 @@ def dividends_per_year(dividend_data: dict) -> dict:
             index_of_year = [date.year == year for date in dates]
             div_value = sum(values[index_of_year] * num[index_of_year])
             if year in yearly_div.keys():
-                yearly_div[year] += div_value
+                yearly_div[year] += [(pos, div_value)]
             else:
-                yearly_div[year] = div_value
-
+                yearly_div[year] = [(pos, div_value)]
+    yearly_div = {str(year): values for year, values in yearly_div.items()}
     return dict(sorted(yearly_div.items()))
+
+def calc_div_per_year(yearly_div: dict) -> dict[str: int]:
+    """The function calculates the dividend of every year
+    
+    Assumes the output of the dividends_per_year.
+    
+    >>> calc_div_per_year({
+    ...     "2022": [("O", 2.2), ("VUSA.AS", 22.1)],
+    ...     "2023": [("O", 2.3), ("VWRL.AS", 3.5)]
+    ... })
+    {'2022': 24.3, '2023': 5.8}
+    >>> calc_div_per_year({
+    ...     "2024": [("MSFT", 1.5)]
+    ... })
+    {'2024': 1.5}
+    >>> calc_div_per_year({
+    ...     "2022": [("O", 2.2), ("O", 3.1), ("VUSA.AS", 22.1)],
+    ...     "2023": [("O", 2.3)]
+    ... })
+    {'2022': 27.4, '2023': 2.3}
+    >>> calc_div_per_year({
+    ...     "2022": [],
+    ...     "2023": [("O", 2.0)],
+    ...     "2024": []
+    ... })
+    {'2022': 0.0, '2023': 2.0, '2024': 0.0}
+    """
+    years = list(yearly_div.keys())
+    yearly_value = {year: 0.0 for year in years} #tracker of the dividend value every year
+    for year in years:
+        for _, dividend in yearly_div[year]:
+            yearly_value[year] += dividend
+
+    # rounding so that when this dict is used for printing it looks more pretty.
+    return {year: round(value, 2) for year, value in yearly_value.items()}
 
 def div_per_year_plot(yearly_div: dict) -> None:
     """Plots out the dividends earned per year"""
-    plt.Figure()
-    years = [str(year) for year in yearly_div.keys()]
-    plt.bar(years, list(yearly_div.values()))
-    plt.show()
+    years = list(yearly_div.keys())
+    positions =  sorted({
+        pos
+        for year in yearly_div.values()
+        for pos, _ in year
+    })
+
+    bottom = np.array([0.0 for _ in years])
+    for pos in positions:
+        values = [sum([value for stock, value in yearly_div[year] if stock == pos]) 
+                  for year in years]
+        plt.bar(years, values, bottom = bottom, label = pos)
+        bottom += np.array(values)
+    plt.ylabel("Dividends earned (EUR)")
+    plt.title("Dividends earned per year")
+    plt.legend()
+    plt.savefig(PROJECT_DIR + '/figures/dividend_figures/div_per_year.png', 
+                dpi=300, bbox_inches='tight')
+    plt.close()
 
 def dividends_coming():
     pass
@@ -140,7 +192,11 @@ if __name__ == "__main__":
 
     dividends = dividends_all_positions(transaction_data)
     div_per_year = dividends_per_year(dividends)
+    print(div_per_year)
     div_per_year_plot(div_per_year)
     sum_of_dividends = calc_total_div(dividends)
     print(f"Dividends earned thusfar: {sum_of_dividends}")
+
+    import doctest
+    doctest.testmod(verbose=True)
 

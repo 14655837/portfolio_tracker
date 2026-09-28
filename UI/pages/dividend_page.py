@@ -20,6 +20,7 @@ from portfolio_tracker.portfolio_files.time_functions import find_num_dates, fin
 from portfolio_tracker.portfolio_files.currency import find_all_eur_usd, give_ticker_eur_used, decide_usd_eur
 from portfolio_tracker.portfolio_files.positions import find_all_positions, give_sorted_pos_dict
 from portfolio_tracker.portfolio_files.dividend import dividends_per_year, div_per_year_plot
+from portfolio_tracker.UI.pages.pie_page import ImageLabel
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -30,6 +31,7 @@ class dividend_page(QWidget):
         self.back_btn = QPushButton("<- Back to Home")
         self.page_layout.addWidget(self.back_btn)
         self.div_per_year = dividends_per_year(dividend_info)
+        self.add_div_figure("div_per_year.png")
 
         self.setLayout(self.page_layout)
 
@@ -38,3 +40,23 @@ class dividend_page(QWidget):
 
     def div_per_position(self):
         pass
+
+    def add_div_figure(self, file_name: str):
+        self.image_label = ImageLabel()
+        self.image_label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        self.div_figure(file_name)
+        self.page_layout.addWidget(self.image_label)
+    
+    def div_figure(self, option: str):
+        #TODO: Add check so there won't come an error
+        png = option
+        folder = "figures/dividend_figures"
+        path = BASE_DIR / folder / png
+        if os.path.exists(path):
+            pixmap = QPixmap(path)
+            self.image_label.setPixmap(pixmap)
+            return pixmap
+        else:
+            #TODO: ADD ELSE!
+            print("Wrong Path!")
+            return None

@@ -35,44 +35,6 @@ def pie_plot_all(position_dict_sorted: dict) -> None:
     plt.savefig(PROJECT_DIR + '/pie_figures/pie_plot_all.png', dpi=300, bbox_inches='tight')
     plt.close()
 
-# def divide_etf_and_stocks(pos_dict: dict, possible_etfs: list) -> list:
-#     """This function creates a list that splits the money in ETFs and in stocks.
-#     The function is used to create a plot that shows the relative amount in ETFs vs stocks
-    
-#     Input:
-#     pos_dict: a dictionary of all the positions (str) as keys and the amount of
-#         money currently invested in each positions
-#     possible_etfs: a list of strings of possible etfs. This list is used to compare which
-#         positions are etfs
-    
-#     output: a list that consists of two values (floats), with the amount of money in ETFs
-#         and the amount of money in stocks. Amount of money in ETFs is the first position and 
-#         stocks second"""
-#     etf_value = sum([pos_dict[pos] for pos in pos_dict.keys() if pos in possible_etfs])
-#     non_etf_value = sum(list(pos_dict.values())) - etf_value
-#     etf_vs_stock = [etf_value, non_etf_value]
-#     return etf_vs_stock
-
-# def pie_plot_etf_vs_stocks(position_dict_sorted) -> None:
-#     """ plots all the positions as either stock or etf, to give insight in the relation between
-#     etfs and stocks.
-
-#     precondition: a ordered dictionary with positions (str) and their amount of money (int),
-#         ordered on the amount of money"""
-#     #check input:
-#     first_key = next(iter(position_dict_sorted))
-#     if type(first_key) != str or type(position_dict_sorted[first_key]) not in [int, float, np.float64, np.float32]:
-#         print("Wrong input in pie_plot_etf_vs_stocks")
-#         return
-#     etf_vs_stock = divide_etf_and_stocks(position_dict_sorted, possible_etfs)
-#     etf_vs_stock_labels = ["ETF", "Stock"]
-
-#     plt.figure(figsize=(8, 8))
-#     plt.pie(etf_vs_stock, labels = etf_vs_stock_labels, autopct= '%1.1f%%')
-#     plt.title("Percentage in Etf vs percentage in Stocks")
-#     plt.savefig(PROJECT_DIR + '/pie_figures/stock_vs_etf.png', dpi=300, bbox_inches='tight')
-#     plt.close()
-
 # Make a way to let the user decide what kind of strategy every position has.
 # Possibilities: GARP (growth at reasonable price), dividend, growth / risk, compound, ETF, widespread (etf), Value, turnaround, other: namely
 
