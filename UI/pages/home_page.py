@@ -168,7 +168,8 @@ class home_page(QWidget):
         """)
 
         page.setLayout(self.main_layout)
-        
+
+        self.buttons_more_plots_pages()
         self.create_title("Portofolio Overview")
         self.layout2 = QHBoxLayout()
         self.add_figures()
@@ -225,24 +226,42 @@ class home_page(QWidget):
             images_layout.addWidget(pie_plot)
 
         self.main_layout.addLayout(images_layout)
-        self.buttons_more_plots_pages()
 
     def buttons_more_plots_pages(self):
-        self.more_pie_but = QPushButton("More pie plots")
-        self.more_perf_but = QPushButton("More performance plots")
-        self.treemap_but = QPushButton("Go to treemap")
+        self.more_pie_but = QPushButton("Pie plots")
+        self.more_perf_but = QPushButton("Performance plots")
+        self.treemap_but = QPushButton("Treemap")
         self.add_transact_but = QPushButton("Add transaction")
         self.dividend_but = QPushButton("Dividend Page")
-        h_layout = QHBoxLayout()
-        h_layout.addStretch(1)
-        h_layout.addWidget(self.dividend_but)
-        h_layout.addStretch(1)
-        h_layout.addWidget(self.add_transact_but)
-        h_layout.addStretch(1)
-        h_layout.addWidget(self.more_perf_but)
-        h_layout.addStretch(1)
-        h_layout.addWidget(self.treemap_but)
-        h_layout.addStretch(1)
-        h_layout.addWidget(self.more_pie_but)
-        h_layout.addStretch(1)
-        self.main_layout.addLayout(h_layout)
+        menu_bar = QWidget()
+        menu_bar.setFixedHeight(60)
+        
+        menu_layout = QHBoxLayout(menu_bar)
+        menu_layout.addWidget(self.dividend_but)
+        menu_layout.addWidget(self.more_perf_but)
+        menu_layout.addWidget(self.treemap_but)
+        menu_layout.addWidget(self.more_pie_but)
+        menu_layout.addWidget(self.add_transact_but)
+
+        menu_bar.setStyleSheet("""
+            QWidget {
+                background-color: #20242b;
+            }
+
+            QPushButton {
+                color: white;
+                background-color: transparent;
+                border: none;
+                padding: 10px 20px;
+                font-size: 15px;
+            }
+
+            QPushButton:hover {
+                background-color: #343a43;
+            }
+
+            QPushButton:pressed {
+                background-color: #4a5260;
+            }
+        """)
+        self.main_layout.addWidget(menu_bar)
