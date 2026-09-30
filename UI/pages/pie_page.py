@@ -88,8 +88,6 @@ class pie_page(QWidget):
         button_row.addWidget(self.btn_sector)
         button_row.addWidget(self.btn_industry)
 
-        #self.btn_positions.setChecked(True)
-
         self.pie_page.addLayout(button_row)
 
         self.btn_positions.clicked.connect(lambda: self.pie_figure("pie_plot_all"))
@@ -103,7 +101,7 @@ class pie_page(QWidget):
     def pie_figure(self, option: str):
         #TODO: Add check so there won't come an error
         png = option + ".png"
-        folder = "pie_figures"
+        folder = "figures/pie_figures"
         path = BASE_DIR / folder / png
         if os.path.exists(path):
             pixmap = QPixmap(path)

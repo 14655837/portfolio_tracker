@@ -61,8 +61,8 @@ def plot_value_vs_initial(value: np.array, initial: np.array, title: str) -> Non
     plt.title(title)
     plt.xlabel("Time")
     plt.ylabel("Value (EUR)")
-    plt.legend(["Porotofolio value", "Invested capital"], loc="lower right")
-    plt.savefig(PROJECT_DIR + "/performance_figures/" + title + ".png", dpi=300, bbox_inches='tight')
+    plt.legend(["Portofolio value", "Invested capital"], loc="lower right")
+    plt.savefig(PROJECT_DIR + "/figures/performance_figures/" + title + ".png", dpi=300, bbox_inches='tight')
     plt.close()
 
 def plot_performance(performance_data: np.array, title: str) -> None:
@@ -70,7 +70,7 @@ def plot_performance(performance_data: np.array, title: str) -> None:
     plt.title(title)
     plt.xlabel("Time")
     plt.ylabel("Performance (%)")
-    plt.savefig(PROJECT_DIR + "/performance_figures/" + title + ".png", dpi=300, bbox_inches='tight')
+    plt.savefig(PROJECT_DIR + "/figures/performance_figures/" + title + ".png", dpi=300, bbox_inches='tight')
     plt.close()
 
 def plot_portfolio_perf(performance_data: np.array) -> None:
@@ -88,7 +88,7 @@ def compare_perf_to_etf(performance_port: np.array, performance_etf: np.array, e
     plt.title(title)
     plt.xlabel("Number of days")
     plt.ylabel("Procent in profit or loses")
-    plt.savefig(PROJECT_DIR + "/performance_figures/" + title + ".png", dpi=300, bbox_inches='tight')
+    plt.savefig(PROJECT_DIR + "/figures/performance_figures/" + title + ".png", dpi=300, bbox_inches='tight')
     plt.close()
 
 def create_all_plots(df, etfs: dict = {"VUSA.AS": "S&P 500", "VWRL.AS": "All World", "IAEX.AS": "AEX"}):

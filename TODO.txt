@@ -28,6 +28,7 @@ Dividend page
 Add new pie_plots:
 	Currencies
 	Strategy
+ANd check how hardcodes the pie plots are with ETFS and crypto like things
 
 Improve and make new tests!
 

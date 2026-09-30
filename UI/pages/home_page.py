@@ -23,7 +23,7 @@ from portfolio_tracker.portfolio_files.positions import find_all_positions, give
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 def pie_figure(option: str):
-    folder = "pie_figures"
+    folder = "figures/pie_figures"
     if option == 'All':
         path = BASE_DIR / folder / "pie_plot_all.png"
         pixmap = QPixmap(path)
@@ -39,7 +39,7 @@ def pie_figure(option: str):
     return pixmap
 
 def perf_figure(option: str):
-    folder = "performance_figures"
+    folder = "figures/performance_figures"
     file = option + ".png"
     path = BASE_DIR / folder / file
     pixmap = QPixmap(path)
@@ -57,10 +57,6 @@ class TableModelDF(QAbstractTableModel):
 
     def data(self, index, role):
         if role == Qt.DisplayRole:
-            # See below for the nested-list data structure.
-            # .row() indexes into the outer list,
-            # .column() indexes into the sub-list
-            #return self._data[index.row()][index.column()]
             value = self._data.iloc[index.row(), index.column()]
             return str(value)
         if role == Qt.ItemDataRole.ForegroundRole:
@@ -127,14 +123,27 @@ class TableModelLists(QAbstractTableModel):
         # the length (only works if all rows are an equal length)
         return len(self._data[0])
 
-class PercentTableView(QTableView):
+    def headerData(self, section, orientation, role):
+        if role == Qt.ItemDataRole.DisplayRole:
+            if orientation == Qt.Orientation.Horizontal:
+                return ["Performance", "EUR"][section]
+
+        return None
+
+class Table_stock_list(QTableView):
     def resizeEvent(self, event):
         super().resizeEvent(event)
         total_width = self.window().width()
         self.setColumnWidth(0, int(0.5 * total_width))
         self.setColumnWidth(1, 0.25 * int(total_width))
         self.setColumnWidth(2, 0.25 * int(total_width))
-        self.setColumnWidth(3, 0.125 * int(total_width))
+
+class Table_performance(QTableView):
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        total_width = self.window().width()
+        self.setColumnWidth(0, int(0.75 * total_width))
+        self.setColumnWidth(1, 0.25 * int(total_width))
 
 class home_page(QWidget):
     def __init__(self, insight_df, overview: dict, parent=None):
@@ -173,11 +182,10 @@ class home_page(QWidget):
         self.create_title("Portofolio Overview")
         self.layout2 = QHBoxLayout()
         self.add_figures()
-        self.create_overview(overview)
+        self.create_performance_overview(overview)
         self.main_layout.addLayout(self.layout2)
 
-        # Add the list with the current stocks and the all time performance
-        self.create_table()
+        self.create_position_overview()
         self.setLayout(self.main_layout)
 
     def create_title(self, title_name):
@@ -190,16 +198,19 @@ class home_page(QWidget):
         )
         self.main_layout.addWidget(title)
 
-    def create_overview(self, overview):
+    def create_performance_overview(self, overview):
         overview_list = [[key, round(value, 2)] for key, value in overview.items()]
-        dict_table = QTableView()
+        
+        dict_table = Table_performance()
         dict_model = TableModelLists(overview_list)
+        dict_table.verticalHeader().setVisible(False)
+
         dict_table.setModel(dict_model)
         dict_table.setStyleSheet(self.table_style)
         self.layout2.addWidget(dict_table)
 
-    def create_table(self):
-        self.table = PercentTableView()
+    def create_position_overview(self):
+        self.table = Table_stock_list()
         self.model = TableModelDF(self.insights)
         self.table.setModel(self.model)
         self.table.setStyleSheet(self.table_style)

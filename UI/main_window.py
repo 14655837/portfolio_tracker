@@ -104,9 +104,9 @@ class main_window(QMainWindow):
 
     def create_overview_dict(self):
         total_profit = self.profit_cur_pos + self.taken_profits + self.total_dividends
-        self.overview = {"profit_cur_pos": self.profit_cur_pos, "taken_profits": 
-                         self.taken_profits, "total_dividend": self.total_dividends, 
-                         "total_profit": total_profit}
+        self.overview = {"Virtual profit/ loss current positions": self.profit_cur_pos, "Taken profit/ loss": 
+                         self.taken_profits, "Received dividend": self.total_dividends, 
+                         "Total profit/ loss": total_profit}
 
 def run_app(transactions_file_path):
     app = QApplication(sys.argv)

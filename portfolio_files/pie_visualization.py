@@ -14,7 +14,6 @@ from .positions import find_all_positions, calc_cur_pos_sizes, sort_positions_di
 
 PROJECT_DIR = str(Path(__file__).resolve().parent.parent)
 
-
 def pie_plot_all(position_dict_sorted: dict) -> None:
     """Puts all the positions in a pie plot, the size of the slices are the reletive amount
     of money in each position. 
@@ -32,7 +31,7 @@ def pie_plot_all(position_dict_sorted: dict) -> None:
     plt.figure(figsize=(8, 8))
     plt.pie(position_dict_sorted.values(), labels = position_dict_sorted.keys(), autopct= '%1.1f%%')
     plt.title("All positions plotted out")
-    plt.savefig(PROJECT_DIR + '/pie_figures/pie_plot_all.png', dpi=300, bbox_inches='tight')
+    plt.savefig(PROJECT_DIR + '/figures/pie_figures/pie_plot_all.png', dpi=300, bbox_inches='tight')
     plt.close()
 
 # Make a way to let the user decide what kind of strategy every position has.
@@ -127,7 +126,7 @@ def create_type_pie_plot(all_information: dict, position_sizes_dict: dict) -> No
     plt.figure(figsize=(8, 8))
     plt.pie(type_value.values(), labels = type_value.keys(), autopct= '%1.1f%%')
     plt.title("Investment type")
-    plt.savefig(PROJECT_DIR + '/pie_figures/pie_plot_type.png', dpi=300, bbox_inches='tight')
+    plt.savefig(PROJECT_DIR + '/figures/pie_figures/pie_plot_type.png', dpi=300, bbox_inches='tight')
     plt.close()
 
 def create_sector_pie_plot(all_information: dict, position_sizes_dict: dict) -> None:
@@ -135,7 +134,7 @@ def create_sector_pie_plot(all_information: dict, position_sizes_dict: dict) -> 
     plt.figure(figsize=(8, 8))
     plt.pie(sector_value.values(), labels = sector_value.keys(), autopct= '%1.1f%%')
     plt.title("Sectors")
-    plt.savefig(PROJECT_DIR + '/pie_figures/pie_plot_sectors.png', dpi=300, bbox_inches='tight')
+    plt.savefig(PROJECT_DIR + '/figures/pie_figures/pie_plot_sectors.png', dpi=300, bbox_inches='tight')
     plt.close()
 
 def create_industry_pie_plot(all_information: dict, position_sizes_dict: dict) -> None:
@@ -143,7 +142,7 @@ def create_industry_pie_plot(all_information: dict, position_sizes_dict: dict) -
     plt.figure(figsize=(8, 8))
     plt.pie(industry_value.values(), labels = industry_value.keys(), autopct= '%1.1f%%')
     plt.title("Industry")
-    plt.savefig(PROJECT_DIR + '/pie_figures/pie_plot_industry.png', dpi=300, bbox_inches='tight')
+    plt.savefig(PROJECT_DIR + '/figures/pie_figures/pie_plot_industry.png', dpi=300, bbox_inches='tight')
     plt.close()
 
 def create_country_pie_plot(all_information: dict, position_sizes_dict: dict) -> None:
@@ -151,7 +150,7 @@ def create_country_pie_plot(all_information: dict, position_sizes_dict: dict) ->
     plt.figure(figsize=(8, 8))
     plt.pie(country_value.values(), labels = country_value.keys(), autopct= '%1.1f%%')
     plt.title("Country")
-    plt.savefig(PROJECT_DIR + '/pie_figures/pie_plot_country.png', dpi=300, bbox_inches='tight')
+    plt.savefig(PROJECT_DIR + '/figures/pie_figures/pie_plot_country.png', dpi=300, bbox_inches='tight')
     plt.close()
 
 def create_stategy_plot(strat_dict: dict) -> None:
@@ -167,7 +166,7 @@ def create_stategy_plot(strat_dict: dict) -> None:
 
     plt.pie(strat_dict.values(), labels = strat_dict.keys(), autopct= '%1.1f%%')
     plt.title("Strategy distribution")
-    plt.savefig(PROJECT_DIR + '/pie_figures/strategies.png', dpi=300, bbox_inches='tight')
+    plt.savefig(PROJECT_DIR + '/figures/pie_figures/strategies.png', dpi=300, bbox_inches='tight')
     plt.close()
 
 if __name__ == "__main__":
@@ -175,7 +174,6 @@ if __name__ == "__main__":
     print("_____________________________")
 
     # this list is used to see if a position is a etf, it should be expanded or there should be found an alternative database of some sort
-    possible_etfs = ['VUSA.AS', 'VWRL.AS', 'FXC.AS']
     strategy_dict = give_strategy_dict()
 
     #use other files to create the data (pos_dict_sorted) needed to test

@@ -91,7 +91,7 @@ def dividends_all_positions(df: pd.core.frame.DataFrame) -> dict:
 def calc_total_div(dividend_data: dict) -> float:
     """Assumes a df of the transactions in Dutch.
     
-    Calculates the dividend of all the positions together,"""
+    Calculates the dividend of all the positions together."""
     sum_dividends = 0
     positions = list(dividend_data.keys())
     for pos in positions:

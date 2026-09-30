@@ -71,7 +71,7 @@ class perf_fig_page(QWidget):
     def pie_figure(self, option: str):
         #TODO: Add check so there won't come an error
         png = option + ".png"
-        folder = "performance_figures"
+        folder = "figures/performance_figures"
         path = BASE_DIR / folder / png
         if os.path.exists(path):
             pixmap = QPixmap(path)
