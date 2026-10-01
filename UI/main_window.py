@@ -15,7 +15,7 @@ import os
 from portfolio_tracker.portfolio_files.get_portfolio import create_df
 from portfolio_tracker.portfolio_files.profits_per_pos import prepare_insights, give_insights, make_dict_index_tran_per_pos, average_order_price
 from portfolio_tracker.portfolio_files.time_functions import find_num_dates, find_all_dates, find_start_date_port, find_today, find_tommorow
-from portfolio_tracker.portfolio_files.currency import find_all_eur_usd, give_ticker_eur_used, decide_usd_eur
+from portfolio_tracker.portfolio_files.currency import find_all_eur_usd, give_ticker_eur_usd, decide_usd_eur
 from portfolio_tracker.portfolio_files.positions import find_all_positions, give_sorted_pos_dict
 from portfolio_tracker.portfolio_files.dividend import dividends_all_positions, calc_total_div
 from portfolio_tracker.portfolio_files.taken_profits import calc_profit_total
@@ -77,7 +77,7 @@ class main_window(QMainWindow):
         all_positions = find_all_positions(self.df)
         today = find_today()
         tomorrow = find_tommorow()
-        ticker_uds_eur = give_ticker_eur_used()
+        ticker_uds_eur = give_ticker_eur_usd()
         usd_eur = decide_usd_eur(ticker_uds_eur)
         sorted_pos_dict = give_sorted_pos_dict(self.df, all_positions, start_date = today, end_date = tomorrow, usd_to_eur = usd_eur)
 

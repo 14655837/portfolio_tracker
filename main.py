@@ -9,7 +9,7 @@ import yfinance as yf
 from portfolio_tracker.portfolio_files.get_portfolio import create_df
 from portfolio_tracker.portfolio_files.positions import find_all_positions, calc_cur_pos_sizes, sort_positions_dict, remove_empty_pos_dict
 from portfolio_tracker.portfolio_files.time_functions import find_today, find_tommorow, find_start_date_port, find_num_dates, find_all_dates
-from portfolio_tracker.portfolio_files.currency import give_ticker_eur_used, decide_usd_eur, find_all_eur_usd
+from portfolio_tracker.portfolio_files.currency import give_ticker_eur_usd, decide_usd_eur, find_all_eur_usd
 from portfolio_tracker.portfolio_files.pie_visualization import pie_plot_all
 from portfolio_tracker.portfolio_files.performance import keep_track_of_original_input2, portfolio_input_and_value, avg_array_axis0
 from portfolio_tracker.portfolio_files.performance_if_etf import all_input_to_etf, all_input_to_etf_nochange
@@ -32,8 +32,6 @@ def run_portfolio(file_name: str) -> None:
 if __name__ == "__main__":
     print("step 1")
     bool_run_app = True
-    #df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\port_transactions_26_2_26.csv")
-    #df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Programming For fun\Transactions.csv")
 
     if bool_run_app == False:
         df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
@@ -43,12 +41,11 @@ if __name__ == "__main__":
         tomorrow = find_tommorow()
         start_date = find_start_date_port(df)
 
-        ticker_uds_eur = give_ticker_eur_used()
+        ticker_uds_eur = give_ticker_eur_usd()
         usd_eur = decide_usd_eur(ticker_uds_eur)
         num_dates = find_num_dates(today, start_date)
         all_dates = find_all_dates(num_dates, start_date)
-        ticker_currency = give_ticker_eur_used()
-        eurusd_data = find_all_eur_usd(ticker_currency, num_dates, start_date)
+        eurusd_data = find_all_eur_usd(ticker_uds_eur, num_dates, start_date)
 
         pos_dict = calc_cur_pos_sizes(df, all_positions, start_date = today, end_date = tomorrow, usd_to_eur = usd_eur)
         pos_dict_sorted = sort_positions_dict(pos_dict)

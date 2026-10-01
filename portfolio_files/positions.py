@@ -5,7 +5,7 @@ import yfinance as yf
 # The following imports is just for testing, so it's not depended
 from .get_portfolio import create_df
 from .time_functions import find_today, find_tommorow
-from .currency import give_ticker_eur_used, decide_usd_eur
+from .currency import give_ticker_eur_usd, decide_usd_eur
 
 # unit test
 def test_all_positive(some_array: np.array) -> None:
@@ -83,7 +83,7 @@ if __name__ == '__main__':
     all_positions = find_all_positions(df)
     today = find_today()
     tomorrow = find_tommorow()
-    ticker_uds_eur = give_ticker_eur_used()
+    ticker_uds_eur = give_ticker_eur_usd()
     usd_eur = decide_usd_eur(ticker_uds_eur)
 
     #test

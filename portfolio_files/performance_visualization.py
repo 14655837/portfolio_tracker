@@ -11,7 +11,7 @@ from .time_functions import decide_ytd
 import yfinance as yf
 from .get_portfolio import create_df
 from .time_functions import find_num_dates, find_all_dates, find_start_date_port, find_today, decide_start_date, find_start_date_port
-from .currency import find_all_eur_usd, give_ticker_eur_used
+from .currency import find_all_eur_usd, give_ticker_eur_usd
 from .positions import find_all_positions
 from .performance import keep_track_of_original_input2, portfolio_input_and_value, avg_array_axis0
 from .performance_if_etf import all_input_to_etf, all_input_to_etf_nochange
@@ -97,7 +97,7 @@ def create_all_plots(df, etfs: dict = {"VUSA.AS": "S&P 500", "VWRL.AS": "All Wor
     start_date = find_start_date_port(df)
     num_dates = find_num_dates(today, start_date)
     all_dates = find_all_dates(num_dates, start_date)
-    ticker_currency = give_ticker_eur_used()
+    ticker_currency = give_ticker_eur_usd()
     eurusd_data = find_all_eur_usd(ticker_currency, num_dates, start_date)
     all_values_all_stocks, original_input = portfolio_input_and_value(df, all_positons, num_dates, all_dates, eurusd_data, start_date)
     averages = avg_array_axis0(all_values_all_stocks)

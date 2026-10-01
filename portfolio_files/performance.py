@@ -5,7 +5,7 @@ from .time_functions import date_with_time_to_str, insert_all_dates_stock_df, fi
 # The following is only used for tests, so not dependend on
 from .get_portfolio import create_df
 from .time_functions import find_num_dates, find_all_dates, find_start_date_port
-from .currency import find_all_eur_usd, give_ticker_eur_used
+from .currency import find_all_eur_usd, give_ticker_eur_usd
 from .positions import find_all_positions
 
 # TODO: to make faster, make some sort of datastructure (dict with np.arrays) of the dates (in a seperate list) and a np.array with 
@@ -14,14 +14,24 @@ from .positions import find_all_positions
 #   The datasturcture should be made sepreatly, so it can also be used for other functions, so the yf. doesn't need to be
 #   downloaded more often (longest part of this), and can then be saved.
 
-def keep_track_of_num_stocks(tran_act: pd.core.frame.DataFrame, stock_name: str, num_dates: int, all_dates: list) -> list:
+def keep_track_of_num_stocks(tran_act: pd.core.frame.DataFrame, stock_name: str, num_dates: int, all_dates: list) -> np.array:
     """"""
+    required_columns = {'Product', 'Datum', 'Aantal'}
+    missing_columns = required_columns - set(tran_act.columns)
+    if missing_columns:
+        raise ValueError(
+            f"Missing required columns: {missing_columns}"
+        )
+    
     transaction_cur_stock = tran_act[tran_act['Product'] == stock_name]
+    if len(transaction_cur_stock) == 0:
+        return np.array([0 for _ in range(num_dates)])
+    
     track_list_num = [0]
 
     j = 0
     trans_dates_cur_stock = transaction_cur_stock["Datum"].dt.strftime("%d-%m-%Y").tolist()
-    #[date for date in transaction_cur_stock['Datum'].values]
+
     for i in range(num_dates):
         if all_dates[i] in trans_dates_cur_stock:
             track_list_num.append(track_list_num[-1] + transaction_cur_stock['Aantal'].values[j])
@@ -192,7 +202,7 @@ if __name__ == '__main__':
     start_date = find_start_date_port(df)
     num_dates = find_num_dates(today, start_date)
     all_dates = find_all_dates(num_dates, start_date)
-    ticker_currency = give_ticker_eur_used()
+    ticker_currency = give_ticker_eur_usd()
     eurusd_data = find_all_eur_usd(ticker_currency, num_dates, start_date)
 
     cur_stock = "BTI"

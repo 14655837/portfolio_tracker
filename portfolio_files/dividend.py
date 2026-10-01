@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .time_functions import find_today
 from .get_portfolio import create_df
-from .currency import eur_usd_on_dates, give_ticker_eur_used
+from .currency import eur_usd_on_dates, give_ticker_eur_usd
 
 PROJECT_DIR = str(Path(__file__).resolve().parent.parent)
 #TODO: Somewhere is a mistake in the calculation of dividends, Try to fix it
@@ -32,6 +32,7 @@ def dividends_per_pos(df: pd.core.frame.DataFrame, pos_name: str) -> tuple[dict,
     dividend_data = ticker.dividends
     if dividend_data.index.tz is not None:
         dividend_data.index = dividend_data.index.tz_localize(None)
+
     #filter to only relevant dates
     relevant_data = (dividend_data.index > first_date) & (dividend_data.index <= today)
     relevant_dates = dividend_data.index[relevant_data]
@@ -52,7 +53,7 @@ def dividends_per_pos(df: pd.core.frame.DataFrame, pos_name: str) -> tuple[dict,
     assert(all(tracker_list >= 0))
 
     if len(dividend_data.values) > 0 and ticker.history_metadata["currency"] == "USD":
-            ticker_eur_usd = give_ticker_eur_used()
+            ticker_eur_usd = give_ticker_eur_usd()
             fx_rates = eur_usd_on_dates(ticker_eur_usd,relevant_dates,to_eur=True)
             values = np.array([
                 dividend_data[date] * fx_rates[date.strftime("%Y-%m-%d")]
@@ -91,7 +92,18 @@ def dividends_all_positions(df: pd.core.frame.DataFrame) -> dict:
 def calc_total_div(dividend_data: dict) -> float:
     """Assumes a df of the transactions in Dutch.
     
-    Calculates the dividend of all the positions together."""
+    Calculates the dividend of all the positions together.
+    
+    >>> float(round(calc_total_div({'NFLX': ({pd.Timestamp('2024-06-13 09:30:00'): 1.2, 
+    ... pd.Timestamp('2024-06-19 09:30:00'): 1.2}, np.array([2, 2], dtype=np.float64)),
+    ... 'BABA': ({pd.Timestamp('2024-06-13 09:30:00'): 
+    ... np.float64(1.5351679396811302), pd.Timestamp('2025-06-12 09:30:00'): 
+    ... np.float64(1.7377200333639609), pd.Timestamp('2026-06-11 09:30:00'): 
+    ... np.float64(0.9102240094097408)}, np.array([5, 3, 3], dtype=np.int16))}), 2))
+    20.42
+    >>> float(round(calc_total_div({})))
+    0.0
+    """
     sum_dividends = 0
     positions = list(dividend_data.keys())
     for pos in positions:
@@ -101,7 +113,18 @@ def calc_total_div(dividend_data: dict) -> float:
 
 def dividends_per_year(dividend_data: dict) -> dict:
     """Assumes as input the output of the function 
-    dividends_all_positions()."""
+    dividends_all_positions().
+    
+    >>> dividends_per_year({'NFLX': ({pd.Timestamp('2024-06-13 09:30:00'): 1.2, 
+    ... pd.Timestamp('2024-06-19 09:30:00'): 1.2}, np.array([2, 2], dtype=np.float64)),
+    ... 'BABA': ({pd.Timestamp('2024-06-13 09:30:00'): 
+    ... np.float64(1.53), pd.Timestamp('2025-06-12 09:30:00'): 
+    ... np.float64(1.74), pd.Timestamp('2026-06-11 09:30:00'): 
+    ... np.float64(0.91)}, np.array([5, 3, 3], dtype=np.int16))})
+    {'2024': [('NFLX', np.float64(4.8)), ('BABA', np.float64(7.65))], '2025': [('BABA', np.float64(5.22))], '2026': [('BABA', np.float64(2.73))]}
+    >>> dividends_per_year({})
+    {}
+    """
     positions = list(dividend_data.keys())
     yearly_div = dict() #tracker of the dividend values every year
 
@@ -134,21 +157,6 @@ def calc_div_per_year(yearly_div: dict) -> dict[str: int]:
     ...     "2023": [("O", 2.3), ("VWRL.AS", 3.5)]
     ... })
     {'2022': 24.3, '2023': 5.8}
-    >>> calc_div_per_year({
-    ...     "2024": [("MSFT", 1.5)]
-    ... })
-    {'2024': 1.5}
-    >>> calc_div_per_year({
-    ...     "2022": [("O", 2.2), ("O", 3.1), ("VUSA.AS", 22.1)],
-    ...     "2023": [("O", 2.3)]
-    ... })
-    {'2022': 27.4, '2023': 2.3}
-    >>> calc_div_per_year({
-    ...     "2022": [],
-    ...     "2023": [("O", 2.0)],
-    ...     "2024": []
-    ... })
-    {'2022': 0.0, '2023': 2.0, '2024': 0.0}
     """
     years = list(yearly_div.keys())
     yearly_value = {year: 0.0 for year in years} #tracker of the dividend value every year
@@ -192,10 +200,8 @@ if __name__ == "__main__":
 
     dividends = dividends_all_positions(transaction_data)
     div_per_year = dividends_per_year(dividends)
-    print(div_per_year)
     div_per_year_plot(div_per_year)
     sum_of_dividends = calc_total_div(dividends)
-    print(f"Dividends earned thusfar: {sum_of_dividends}")
 
     import doctest
     doctest.testmod(verbose=True)

@@ -9,7 +9,7 @@ from .positions import remove_empty_pos_dict
 # The following imports is just for testing, so it's not depended
 from .get_portfolio import create_df
 from .time_functions import find_today, find_tommorow
-from .currency import give_ticker_eur_used, decide_usd_eur
+from .currency import give_ticker_eur_usd, decide_usd_eur
 from .positions import find_all_positions, calc_cur_pos_sizes, sort_positions_dict
 
 PROJECT_DIR = str(Path(__file__).resolve().parent.parent)
@@ -181,7 +181,7 @@ if __name__ == "__main__":
     all_positions = find_all_positions(df)
     today = find_today()
     tomorrow = find_tommorow()
-    ticker_uds_eur = give_ticker_eur_used()
+    ticker_uds_eur = give_ticker_eur_usd()
     usd_eur = decide_usd_eur(ticker_uds_eur)
 
     pos_dict = calc_cur_pos_sizes(df, all_positions, start_date = today, end_date = tomorrow, usd_to_eur = usd_eur)

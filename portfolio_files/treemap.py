@@ -7,7 +7,7 @@ from pathlib import Path
 from .get_portfolio import create_df
 from .profits_per_pos import give_insights, make_dict_index_tran_per_pos, average_order_price
 from .time_functions import find_today, find_tommorow
-from .currency import give_ticker_eur_used, decide_usd_eur
+from .currency import give_ticker_eur_usd, decide_usd_eur
 from .positions import find_all_positions, give_sorted_pos_dict
 
 PROJECT_DIR = str(Path(__file__).resolve().parent.parent)
@@ -17,7 +17,7 @@ def create_data(df_file: str) -> pd.DataFrame:
         all_positions = find_all_positions(df)
         today = find_today()
         tomorrow = find_tommorow()
-        ticker_uds_eur = give_ticker_eur_used()
+        ticker_uds_eur = give_ticker_eur_usd()
         usd_eur = decide_usd_eur(ticker_uds_eur)
         sorted_pos_dict = give_sorted_pos_dict(df, all_positions, start_date = today, end_date = tomorrow, usd_to_eur = usd_eur)
 

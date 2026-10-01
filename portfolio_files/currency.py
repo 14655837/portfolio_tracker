@@ -2,7 +2,9 @@ import yfinance as yf
 import pandas as pd
 from datetime import datetime, timedelta
 
-def give_ticker_eur_used():
+def give_ticker_eur_usd():
+    """Returns the yahoo finance ticker of the exchange rate
+    between eur and usd"""
     return yf.Ticker("EURUSD=X")
 
 def decide_eur_usd(ticker) -> float:
@@ -56,7 +58,7 @@ if __name__ == '__main__':
     print("running currency.py")
     print("_____________________")
 
-    ticker = give_ticker_eur_used()
+    ticker = give_ticker_eur_usd()
     eur_usd = decide_eur_usd(ticker)
     usd_eur = decide_usd_eur(ticker)
     print(f"1 USD = {usd_eur:.4f} EUR")
