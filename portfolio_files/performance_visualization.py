@@ -13,7 +13,7 @@ from .get_portfolio import create_df
 from .time_functions import find_num_dates, find_all_dates, find_start_date_port, find_today, decide_start_date, find_start_date_port
 from .currency import find_all_eur_usd, give_ticker_eur_usd
 from .positions import find_all_positions
-from .performance import keep_track_of_original_input2, portfolio_input_and_value, avg_array_axis0
+from .performance import keep_track_of_original_input, portfolio_input_and_value, avg_array_axis0
 from .performance_if_etf import all_input_to_etf, all_input_to_etf_nochange
 
 PROJECT_DIR = str(Path(__file__).resolve().parent.parent)

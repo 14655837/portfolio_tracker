@@ -11,7 +11,7 @@ from portfolio_tracker.portfolio_files.positions import find_all_positions, calc
 from portfolio_tracker.portfolio_files.time_functions import find_today, find_tommorow, find_start_date_port, find_num_dates, find_all_dates
 from portfolio_tracker.portfolio_files.currency import give_ticker_eur_usd, decide_usd_eur, find_all_eur_usd
 from portfolio_tracker.portfolio_files.pie_visualization import pie_plot_all
-from portfolio_tracker.portfolio_files.performance import keep_track_of_original_input2, portfolio_input_and_value, avg_array_axis0
+from portfolio_tracker.portfolio_files.performance import keep_track_of_original_input, portfolio_input_and_value, avg_array_axis0
 from portfolio_tracker.portfolio_files.performance_if_etf import all_input_to_etf, all_input_to_etf_nochange
 from portfolio_tracker.portfolio_files.performance_visualization import calc_relative_performance_spec_start, plot_portfolio_perf, plot_portfolio_etf
 # for app, according to https://medium.com/analytics-vidhya/how-to-build-your-first-desktop-application-in-python-7568c7d74311

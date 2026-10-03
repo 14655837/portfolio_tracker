@@ -92,3 +92,6 @@ if __name__ == "__main__":
     print("_________________________")
     df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
     print(df.head())
+
+    df2 = df[df["Product"] == "VUSA.AS"]
+    print(sum(df2["Aantal"]))
