@@ -25,6 +25,7 @@ from portfolio_tracker.UI.pages.perf_fig_page import perf_fig_page
 from portfolio_tracker.UI.pages.treemap_page import treemap_page
 from portfolio_tracker.UI.pages.add_transaction_page import add_transaction
 from portfolio_tracker.UI.pages.dividend_page import dividend_page
+from portfolio_tracker.UI.pages.import_transactions_page import import_transactions_page
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -50,13 +51,15 @@ class main_window(QMainWindow):
         self.treemap_page = treemap_page()
         self.add_transaction_page = add_transaction()
         self.dividend_page = dividend_page(self.dividend_data)
+        self.imp_transaction_page = import_transactions_page()
 
         self.stack.addWidget(self.home_page) # index 0
         self.stack.addWidget(self.pie_page) # index 1
         self.stack.addWidget(self.performance_fig_page) # index 2
-        self.stack.addWidget(self.treemap_page) # index 3
-        self.stack.addWidget(self.add_transaction_page) # index 4
-        self.stack.addWidget(self.dividend_page) # index 5
+        self.stack.addWidget(self.dividend_page) # index 3
+        self.stack.addWidget(self.treemap_page) # index 4
+        self.stack.addWidget(self.imp_transaction_page) #index 5
+        self.stack.addWidget(self.add_transaction_page) # index 6
 
         self.home_page.more_pie_but.clicked.connect(lambda: self.stack.setCurrentIndex(1))
         self.pie_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
@@ -64,14 +67,19 @@ class main_window(QMainWindow):
         self.home_page.more_perf_but.clicked.connect(lambda: self.stack.setCurrentIndex(2))
         self.performance_fig_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
 
-        self.home_page.treemap_but.clicked.connect(lambda: self.stack.setCurrentIndex(3))
+        self.home_page.dividend_but.clicked.connect(lambda: self.stack.setCurrentIndex(3))
+        self.dividend_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
+
+        self.home_page.treemap_but.clicked.connect(lambda: self.stack.setCurrentIndex(4))
         self.treemap_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
 
-        self.home_page.add_transact_but.clicked.connect(lambda: self.stack.setCurrentIndex(4))
+        self.home_page.import_transactions_but.clicked.connect(lambda: self.stack.setCurrentIndex(5))
+        self.imp_transaction_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
+        
+        self.home_page.add_transact_but.clicked.connect(lambda: self.stack.setCurrentIndex(6))
         self.add_transaction_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
+    
 
-        self.home_page.dividend_but.clicked.connect(lambda: self.stack.setCurrentIndex(5))
-        self.dividend_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
 
     def create_data(self):
         all_positions = find_all_positions(self.df)
