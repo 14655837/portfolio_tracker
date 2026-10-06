@@ -6,7 +6,6 @@ from datetime import datetime
 from .get_portfolio import create_df
 from .time_functions import find_num_dates, find_all_dates, find_start_date_port, find_today
 from .currency import find_all_eur_usd, give_ticker_eur_usd
-from .positions import find_all_positions
 
 #TODO: Check if the figures made are in euros!!!!!!!!!!!!!!!!!!!!!!!!
 
@@ -71,9 +70,9 @@ def all_input_to_etf_nochange(df, all_dates: list) -> np.array:
         else:
             tracker.append(tracker[-1])
 
-    #Since tracker was initialized with a zero at index 0, to be able to call
-    # the previous value of the list, also if there was no previous, the first index
-    # isn't part of the real list and shouldn't be part of the output.
+    # The first index isn't part of the real list and shouldn't be part of the output.
+    # That's because the tracker was initialized with a zero at index 0, to be able to 
+    # call the previous value of the list when there is no previous one yet, 
     tracker = tracker[1:]
 
     assert(len(tracker) == len(all_dates))

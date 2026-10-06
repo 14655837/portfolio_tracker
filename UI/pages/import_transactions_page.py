@@ -22,14 +22,19 @@ class import_transactions_page(QWidget):
         self.import_t_page = QVBoxLayout()
         self.back_btn = QPushButton("<- Back to Home")
         self.import_t_page.addWidget(self.back_btn)
-        self.button = QPushButton("Choose CSV file")
+
+        self.select_csv_btn = QPushButton("Select CSV file")
         self.file_lable = QLabel("No file selected")
         self.file_lable.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        self.upload_btn = QPushButton("Upload selected csv file")
 
-        self.button.clicked.connect(self.select_csv_file)
+        self.select_csv_btn.clicked.connect(self.select_csv_file)
+        self.upload_btn.clicked.connect(self.import_selected_file)
 
-        self.import_t_page.addWidget(self.button)
+        self.import_t_page.addWidget(self.select_csv_btn)
         self.import_t_page.addWidget(self.file_lable)
+        self.import_t_page.addWidget(self.upload_btn)
+
         self.setLayout(self.import_t_page)
 
     def select_csv_file(self):
@@ -46,12 +51,14 @@ class import_transactions_page(QWidget):
         else:
             self.file_lable.setText("Wrong type of file, should be a csv file.")
             self.file_lable.setStyleSheet("color: red;")
-            
 
     def import_selected_file(self):
         if self.file_path:
             initialize_database()
             load_csv_in_db(self.file_path)
+            self.file_lable.setText("file uploaded")
+            self.file_lable.setStyleSheet("color: green;")
         else:
             # ADD error handling in this function!
-            pass
+            self.file_lable.setText("First select a correct csv file!")
+            self.file_lable.setStyleSheet("color: red;")

@@ -19,7 +19,6 @@ from .performance_if_etf import all_input_to_etf, all_input_to_etf_nochange
 PROJECT_DIR = str(Path(__file__).resolve().parent.parent)
 
 def calc_relative_performance(real_date: np.array, only_input_data: np.array) -> np.array:
-    # return (real_date - only_input_data) / only_input_data * 100
     return np.divide(
                         (real_date - only_input_data),
                         only_input_data,
@@ -28,30 +27,26 @@ def calc_relative_performance(real_date: np.array, only_input_data: np.array) ->
                     ) * 100
 
 def calc_relative_performance_spec_start(real_date: np.array, only_input_data: np.array, time: str) -> np.array:
-    # if not all(only_input_data != 0):
-    #     print("0 inside func")
-    #     return np.array([0])
-    
     options = {'All': None, '5 year': 365 * 5, '1 year': 365, 'ytd': None, '1 month': 31, '1 week': 7, '1 day': 1}
     if time not in options:
         print("Wrong option chosen in calc_relative_performance")
+        return np.array([0])
 
-    current_date = str(datetime.today() + timedelta(days=-3)).split()[0]
-    current_date = datetime.strptime(current_date, '%Y-%m-%d')
-    ytd = decide_ytd(current_date)
-    time_change_ytd = (current_date - ytd).days
-    assert time_change_ytd <= 366
-    options['ytd'] = time_change_ytd
+    if time == 'ytd':
+        current_date = str(datetime.today() + timedelta(days=-3)).split()[0]
+        current_date = datetime.strptime(current_date, '%Y-%m-%d')
+        ytd = decide_ytd(current_date)
+        time_change_ytd = (current_date - ytd).days
+        assert time_change_ytd <= 366
+        options['ytd'] = time_change_ytd
 
     if time == 'All':
-        #performance = (real_date - only_input_data) / only_input_data * 100
         performance = calc_relative_performance(real_date, only_input_data)
     else:
-        #performance_total = (real_date - only_input_data) / only_input_data * 100
         performance_total = calc_relative_performance(real_date, only_input_data)
         days = options[time]
-        #start = performance_total[-days]
         performance = performance_total[-days:]
+
     return performance
 
 def plot_value_vs_initial(value: np.array, initial: np.array, title: str) -> None:

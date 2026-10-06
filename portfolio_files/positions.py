@@ -11,15 +11,9 @@ from .currency import give_ticker_eur_usd, decide_usd_eur
 def test_all_positive(some_array: np.array) -> None:
     assert(all(some_array >= 0))
 
-#TODO: Probably add the sizes of the images, for when showed in the application.
-
 def find_num_stock_pos(df: pd.core.frame.DataFrame, stock_name: str) -> int:
     """Finds the current number of stocks for a position in the portofolio"""
     df_stock = df[df['Product'] == stock_name]
-    # print("Stock name = ", stock_name)
-    # print(df_stock['Aantal'])
-    # print(sum([num for num in df_stock['Aantal'].values]))
-    # print("______________________________________________")
     return sum([num for num in df_stock['Aantal'].values])
 
 def adjust_usd_to_euro(pos_dict: dict, df: pd.core.frame.DataFrame, usd_to_eur: float) -> dict:
@@ -50,16 +44,10 @@ def remove_empty_pos_dict(pos_dict: dict) -> dict:
     return pos_dict
 
 def sort_positions_dict(pos_dict: dict) -> dict:
-    # positions = pos_dict.values()
-    # labels = pos_dict.keys()
-    # data_p_l = sorted(zip(positions, labels), reverse=True)
-    # positions_sorted, labels_sorted = zip(*data_p_l)
-    # sorted_dict = {labels_sorted[i]: positions_sorted[i] for i in range(len(positions_sorted))}
     sorted_dict = dict(sorted(pos_dict.items(), key=lambda item: item[1], reverse=True))
-
     
     # Tests
-    test_all_positive(np.array(list(sorted_dict.values())) >= 0)
+    test_all_positive(np.array(list(sorted_dict.values())))
 
     return sorted_dict
 
@@ -89,4 +77,3 @@ if __name__ == '__main__':
     #test
     pos_dict = calc_cur_pos_sizes(df, all_positions, start_date = today, end_date = tomorrow, usd_to_eur = usd_eur)
     pos_dict_sorted = sort_positions_dict(pos_dict)
-

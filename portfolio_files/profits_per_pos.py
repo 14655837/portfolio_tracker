@@ -9,17 +9,19 @@ from .positions import find_all_positions, give_sorted_pos_dict
 
 def index_of_pos_transaction(df, pos) -> list[int]:
     """"""
+    if len(df) == 0:
+        return []
+    
     return list(np.where(np.array(df['Product']) == pos)[0])
 
 def make_dict_index_tran_per_pos(df: pd.core.frame.DataFrame, all_positions: list) -> dict:
     i_trans_df_per_pod = {pos: index_of_pos_transaction(df, pos) for pos in all_positions}
     return i_trans_df_per_pod
 
-def average_order_price(df, index_per_pos):
-    """Calculates the average buy price per position (in euros), and the total buys price to be able to 
-    compare the current price with it and see the profit/lose per positon"""
+def average_order_price(df, index_per_pos: dict):
+    """Calculates the average buy price per position (in euros), and the total buys price to be 
+    able to compare the current price with it and see the profit/lose per positon"""
     indexes = list(index_per_pos.values())
-    #print(index_per_pos)
     pos = list(index_per_pos.keys())
     order_price_dict = dict()
     total_buy_price = dict()
@@ -29,8 +31,8 @@ def average_order_price(df, index_per_pos):
         neg_transactions = [] #list with tuples
 
         for j in indexes[i]:
-            # the minus before df['Waarde] is there because the
-            # waarde is about the value of the rekening in deGiro, not the position 
+            # The minus before df['Waarde] is there because the
+            # Waarde is about the value of the bank account in deGiro, not the position 
             change = -float(df['Waarde'][j])
             num_stock = df['Aantal'][j]
             if change > 0:
@@ -42,10 +44,9 @@ def average_order_price(df, index_per_pos):
         # num_sold_stocks is changed to pos, to make it more natural to work with
         #   originally it was minus, because the change of number of stock was negative, since it was sold
         num_sold_stocks = -sum([trans[1] for trans in neg_transactions])
-        average_price = (num_bought_stocks - num_sold_stocks) * avg_stock_price
 
         order_price_dict[pos[i]] = avg_stock_price
-        total_buy_price[pos[i]] = average_price
+        total_buy_price[pos[i]] = (num_bought_stocks - num_sold_stocks) * avg_stock_price
 
     return order_price_dict, total_buy_price
 
@@ -104,7 +105,6 @@ if __name__ == '__main__':
     order_price_dict, total_buy_price = average_order_price(df, transaction_per_pos)
     print_all_profits(sorted_pos_dict, total_buy_price, all_positions)
 
-
     # print("Profits in euros:")
     # print_profit(pos_dict_sorted['BABA'], total_buy_price['BABA'], "Alibaba")
     # print_profit(pos_dict_sorted['AMZN'], total_buy_price['AMZN'], "Amazon")
@@ -116,5 +116,3 @@ if __name__ == '__main__':
     # print_profit(pos_dict_sorted['VUSA.AS'], total_buy_price['VUSA.AS'], "S&P 500")
     # print_profit(pos_dict_sorted['VWRL.AS'], total_buy_price['VWRL.AS'], "Wanguard All wordl")
     # print_profit(pos_dict_sorted['FXC.AS'], total_buy_price['FXC.AS'], "China ETF")
-
-    

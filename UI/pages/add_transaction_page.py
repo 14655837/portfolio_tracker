@@ -25,39 +25,6 @@ from portfolio_tracker.portfolio_files.positions import find_all_positions, give
 
 logging.disable(logging.CRITICAL)
 
-# relevant and big currencies list created by AI
-CURRENCIES = [
-    "USD",  # US Dollar
-    "EUR",  # Euro
-    "JPY",  # Japanese Yen
-    "GBP",  # British Pound
-    "CHF",  # Swiss Franc
-    "CAD",  # Canadian Dollar
-    "AUD",  # Australian Dollar
-    "NZD",  # New Zealand Dollar
-    "CNY",  # Chinese Yuan
-    "HKD",  # Hong Kong Dollar
-    "SGD",  # Singapore Dollar
-    "KRW",  # South Korean Won
-    "INR",  # Indian Rupee
-    "SEK",  # Swedish Krona
-    "NOK",  # Norwegian Krone
-    "DKK",  # Danish Krone
-    "PLN",  # Polish Zloty
-    "CZK",  # Czech Koruna
-    "HUF",  # Hungarian Forint
-    "RON",  # Romanian Leu
-    "TRY",  # Turkish Lira
-    "BRL",  # Brazilian Real
-    "MXN",  # Mexican Peso
-    "ZAR",  # South African Rand
-    "AED",  # UAE Dirham
-    "SAR",  # Saudi Riyal
-    "ILS",  # Israeli Shekel
-    "TWD",  # Taiwan Dollar
-    "THB",  # Thai Baht
-]
-
 class add_transaction(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -83,14 +50,12 @@ class add_transaction(QWidget):
         self.get_stock_name(style_sheet)
         self.get_date()
         self.get_transaction_value(style_sheet)
-        self.get_currency(style_sheet)
         self.get_number_of_stocks(style_sheet)
         self.get_transaction_cost(style_sheet)
 
         self.add_label_and_inteaction(self.user_stock_name, "Stock Name:")
         self.add_label_and_inteaction(self.user_transaction_date, "Date of transaction:")
         self.add_label_and_inteaction(self.transaction_value, "Value of transaction")
-        self.add_label_and_inteaction(self.currency, "Currency of the transaction: ")
         self.add_label_and_inteaction(self.number_of_stocks, "Number of item bought:")
         self.add_label_and_inteaction(self.transaction_cost, "Transaction costs:")
 
@@ -119,11 +84,6 @@ class add_transaction(QWidget):
         self.transaction_value.setStyleSheet(style)
         self.transaction_value.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-    def get_currency(self, style):
-        self.currency = QLineEdit()
-        self.currency.setStyleSheet(style)
-        self.currency.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
     def get_number_of_stocks(self, style):
         self.number_of_stocks = QLineEdit()
         self.number_of_stocks.setStyleSheet(style)
@@ -142,15 +102,13 @@ class add_transaction(QWidget):
 
     def retrieve_data(self):
         stock_name = self.user_stock_name.text()
+
         transaction_date =  self.user_transaction_date.date()
         transaction_date = transaction_date.toPython() 
+
         transaction_value = self.transaction_value.text()
         N_stocks = self.number_of_stocks.text()
         transaction_costs = self.transaction_cost.text()
-
-        # Currency is set to upper to be constant with the format
-        # of the csv transaction files
-        currency = self.currency.text().upper()
 
         print(stock_name, transaction_date, transaction_value)
 
@@ -192,21 +150,24 @@ class add_transaction(QWidget):
         else:
             print("Correct format")
 
-        if not is_correct_currency(currency):
-            print("Wrong format")
-            mistakes.append("Currency")
-            check_everything_ok = False
-        else:
-            print("Correct format")
-
         if not check_everything_ok:
             self.mistake_label.setText(f"Wrong format in {mistakes}")
             self.mistake_label.setStyleSheet("color: red;")
         else:
-            #This else statement is only for testing, otherwise this
-            # text won't be seen
             self.mistake_label.setText("")
             self.mistake_label.setStyleSheet("color: black;")
+            ticker = yf.Ticker(stock_name)
+            currency_stock = ticker.info.get("currency")
+
+            #TODO: Finish
+            self.transaction_dict = {"name": stock_name, "isin": "nvt", "currency":
+                currency_stock, "Datum": transaction_date, "Tijd": "nvt",
+                "Aantal": N_stocks, "Waarde EUR": transaction_value, "Lokale valuta": 
+                currency_stock, "Koers_valuta": currency_stock, "Beurs": "nvt", 
+                "Uitvoeringsplaats": "nvt", "AutoFX Kosten": 0, 
+                "Transactiekosten en/of kosten van derden EUR": transaction_costs,
+                "Totaal EUR": transaction_value - transaction_costs, "Order ID": 
+                "nvt"}
 
 def is_number(input: str) -> bool:
     """Check if the number in the string is in actuality a 
@@ -262,22 +223,4 @@ def is_valid_stock_name(stock_name: str) -> bool:
         return not yf.Ticker(stock_name).history("1d").empty
     except ValueError:
         return False
-
-def is_correct_currency(currency: str) -> bool:
-    """Checks if the input of currency is a real and correct currency
     
-    >>> is_correct_currency("EUR")
-    True
-    >>> is_correct_currency("EUR1")
-    False
-    >>> is_correct_currency("USD")
-    True
-    >>> is_correct_currency("GBP")
-    True
-    >>> is_correct_currency("GDP")
-    False
-    """
-    if currency in CURRENCIES:
-        return True
-    else:
-        return False

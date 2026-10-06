@@ -130,19 +130,20 @@ def keep_track_of_original_input(tran_act: pd.core.frame.DataFrame, stock_name: 
 
     track_list_value = [0]
     prev_num_stock = 0
-    j = 0
     buy_price = 0
 
     assert(len(dates_stock_trading) == num_dates)
 
     dates = df_cur_stock["Datum"].dt.strftime("%d-%m-%Y").tolist()
-    for i in range(len(dates_stock_trading)):
+    for i in range(num_dates):
         if dates_stock_trading[i] in dates:
-            change_in_num = df_cur_stock['Aantal'].values[j]
+            change_in_num = sum(df_cur_stock[np.array(dates) == dates_stock_trading[i]]['Aantal'])
             if change_in_num > 0:
                 value_of_buy = change_in_num * close_cur_stock[i]
                 track_list_value.append(track_list_value[-1] + value_of_buy)
                 buy_price += value_of_buy
+            elif change_in_num == 0:
+                track_list_value.append(track_list_value[-1])
             else:
                 if prev_num_stock == 0:
                     print("Shouldn't be able to sell!")
@@ -152,7 +153,6 @@ def keep_track_of_original_input(tran_act: pd.core.frame.DataFrame, stock_name: 
                 initial_value_sold = -(avg_transaction * change_in_num)
                 track_list_value.append(track_list_value[-1] - initial_value_sold)
                 buy_price -= initial_value_sold
-            j += 1
             prev_num_stock += change_in_num 
         else:
             track_list_value.append(track_list_value[-1])
@@ -160,7 +160,7 @@ def keep_track_of_original_input(tran_act: pd.core.frame.DataFrame, stock_name: 
     track_list_value = track_list_value[1:]
 
     #if currency is USD< change it to euros to have the a consistent currency
-    currency_cur_stock = tran_act[tran_act['Product'] == stock_name]['Currency'].values[0]
+    currency_cur_stock = df_cur_stock['Currency'].values[0]
     if currency_cur_stock == 'USD':
         track_list_value = [track_list_value[i] / eurusd_data[i] for i in range(len(track_list_value))]
     
@@ -195,6 +195,7 @@ if __name__ == '__main__':
     print("_______________________")
 
     df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
+    all_positons = find_all_positions(df)
     today = find_today()
     start_date = find_start_date_port(df)
     num_dates = find_num_dates(today, start_date)
@@ -209,7 +210,7 @@ if __name__ == '__main__':
     or_input = keep_track_of_value_stocks(df, cur_stock, num_dates, all_dates, eurusd_data, data_cur_stock)
     print(or_input[-5:])
     # all_positons = find_all_positions(df)
-    # invested_amount_all_stocks, all_values_all_stocks = portfolio_input_and_value(df, all_positons, num_dates, all_dates, eurusd_data, start_date)
-    # averages_initial = avg_array_axis0(invested_amount_all_stocks)
-    # averages = avg_array_axis0(all_values_all_stocks)
-    # print(averages[-5:], len(averages), averages_initial[-5:], len(averages_initial))
+    invested_amount_all_stocks, all_values_all_stocks = portfolio_input_and_value(df, all_positons, num_dates, all_dates, eurusd_data, start_date)
+    averages_initial = avg_array_axis0(invested_amount_all_stocks)
+    averages = avg_array_axis0(all_values_all_stocks)
+    print(averages[-5:], len(averages), averages_initial[-5:], len(averages_initial))
