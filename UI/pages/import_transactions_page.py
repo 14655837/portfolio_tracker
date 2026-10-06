@@ -23,21 +23,35 @@ class import_transactions_page(QWidget):
         self.back_btn = QPushButton("<- Back to Home")
         self.import_t_page.addWidget(self.back_btn)
         self.button = QPushButton("Choose CSV file")
-        self.label = QLabel("No file selected")
+        self.file_lable = QLabel("No file selected")
+        self.file_lable.setAlignment(Qt.AlignmentFlag.AlignHCenter)
 
         self.button.clicked.connect(self.select_csv_file)
 
         self.import_t_page.addWidget(self.button)
-        self.import_t_page.addWidget(self.label)
+        self.import_t_page.addWidget(self.file_lable)
         self.setLayout(self.import_t_page)
 
     def select_csv_file(self):
-        file_path, _ = QFileDialog.getOpenFileName(
+        self.file_path, _ = QFileDialog.getOpenFileName(
             None,
             "Select CSV file",
             "",
             "CSV Files (*.csv)"
         )
 
-        if file_path:
-            print("Selected file:", file_path)
+        if self.file_path:
+            self.file_lable.setText(self.file_path)
+            self.file_lable.setStyleSheet("color: black;")
+        else:
+            self.file_lable.setText("Wrong type of file, should be a csv file.")
+            self.file_lable.setStyleSheet("color: red;")
+            
+
+    def import_selected_file(self):
+        if self.file_path:
+            initialize_database()
+            load_csv_in_db(self.file_path)
+        else:
+            # ADD error handling in this function!
+            pass

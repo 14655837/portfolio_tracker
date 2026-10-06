@@ -113,6 +113,18 @@ def load_csv_in_db(csv_file_path: str) -> None:
     df.to_sql("transactions", connection, if_exists="append", index=False)
     connection.close()
 
+def add_transaction_to_db(transaction_info: dict) -> bool:
+    connection = get_connection()
+    cursor = connection.execute("SELECT * FROM transactions LIMIT 5")
+    columns = [description[0] for description in cursor.description]
+    if set(transaction_info.keys()) not in columns:
+        connection.close()
+        return False
+
+    # TODO: Complete function
+    connection.close()
+    return True
+
 if __name__ == "__main__":
     print("Running database.py")
     
