@@ -1,14 +1,8 @@
 import numpy as np
 import pandas as pd
 from datetime import datetime, timedelta
-#from .get_portfolio import create_df
 
 ## Helper functions for the rest of everything
-
-#TODO check if functions are useful and used
-def datestr_to_correct_format(string: str) -> str:
-    """TODO add description"""
-    return datetime.strptime(string, "%d-%m-%Y").strftime("%Y-%m-%d")
 
 def date_with_time_to_str(string: str) -> str:
     """TODO add description
@@ -26,6 +20,7 @@ def str_to_datetime(string: str):
     """TODO add description"""
     return datetime.strptime(string, "%d-%m-%Y")
 
+#Not used I think??
 def get_all_dates(df) -> list:
     """Returns all the dates that are between the start date of the
     df and the end date. Assumes that the index of the df is a date"""
@@ -58,16 +53,10 @@ def insert_all_dates_stock_df(stock_df: pd.DataFrame, all_dates: list) -> pd.Dat
 
     # Convert all_dates to datetime, day first
     full_index = pd.to_datetime(all_dates, dayfirst=True)
-
     full_df = stock_df.reindex(full_index)
+    full_df = full_df.ffill().bfill()
 
-    full_df = full_df.ffill()
-
-    #full_df = full_df.rename_axis('date').reset_index()
-
-    # test
     assert len(full_df) == len(all_dates)
-
     return full_df
 
 def decide_ytd(current_date: datetime) -> datetime:
@@ -117,7 +106,7 @@ def find_tommorow() -> str:
     tomorrow = str(datetime.today() + timedelta(days=1)).split()[0]
     return tomorrow
 
-def find_start_date_port(df: pd.core.frame.DataFrame) -> datetime:
+def find_start_date_port(df: pd.core.frame.DataFrame) -> pd.Timestamp:
     """
     precondition: df is the generated df get_porfolio. So a trasnaction file of deGiro
 
@@ -134,9 +123,20 @@ def find_start_date_port(df: pd.core.frame.DataFrame) -> datetime:
     return start_date
 
 def find_num_dates(today: str, start_date: datetime) -> int:
-    # num_of_dates = (datetime.strptime(today, '%Y-%m-%d')- datetime.strptime(start_date, '%Y-%m-%d')).days
-    num_of_dates = datetime.strptime(today, '%Y-%m-%d') - start_date
-    return num_of_dates.days
+    today_in_date = pd.to_datetime(today, format='mixed', dayfirst=True)
+    num_of_dates = today_in_date - start_date
+
+    if type(num_of_dates) == pd.TimedeltaIndex:
+        num_of_dates = num_of_dates[0]
+
+    integer_number = int(num_of_dates.days)
+    if not (num_of_dates == 0 and today_in_date != start_date):
+        integer_number += 1
+
+    if integer_number < 0:
+        return 0
+
+    return integer_number
 
 def find_all_dates(num_of_dates: int, start_date: datetime) -> list:
     """Retunrs a list of all the dates between the start date and today"""

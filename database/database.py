@@ -57,24 +57,6 @@ def initialize_database():
     connection.commit()
     connection.close()
 
-def import_transaction_to_db(csv_filepath: str) -> bool:
-    """Returns 1 if everything goed well and 0 if something goes wrong!"""
-    if not csv_filepath.endswith(".csv"):
-            print("Wrong type of file")
-            return 0
-    
-    connection = get_connection()
-    with open(csv_filepath,'r') as fin: # `with` statement available in 2.5+
-        # csv.DictReader uses first line in file for column headings by default
-        dr = csv.DictReader(fin) # comma is default delimiter
-        to_db = [(i['col1'], i['col2']) for i in dr]
-
-    connection.executemany("INSERT INTO t (col1, col2) VALUES (?, ?);", to_db)
-    connection.commit()
-    connection.close()
-
-    return 1
-
 def rename_df(df: pd.DataFrame) -> pd.DataFrame:
     df = df.rename(columns = {"Unnamed: 8": "Koers_valuta", "Unnamed: 10": "Lokale valuta"})
     return df
@@ -94,6 +76,19 @@ def input_db_securities(connection, df: pd.DataFrame):
 
     connection.commit()
 
+def input_db_security_single(connection, transaction_info: dict):
+    security = transaction_info["ISIN", "Product", "Koers_valuta"].drop_duplicates()
+
+    connection.execute(
+        """
+        INSERT OR IGNORE INTO securities (isin, name, currency)
+        VALUES (?, ?, ?)
+        """,
+        (security["ISIN"], security["Product"], security["Koers_valuta"])
+    )
+
+    connection.commit()
+
 def prepare_df(df, connection):
     df["security_id"] = df["ISIN"].map(
     lambda isin: connection.execute(
@@ -104,26 +99,64 @@ def prepare_df(df, connection):
     df = df.drop(columns=["ISIN", "Product"])
     return df 
 
-def load_csv_in_db(csv_file_path: str) -> None:
+def prepare_dict(transaction_info: dict, connection):
+    transaction_info["security_id"] = transaction_info["ISIN"].map(
+    lambda isin: connection.execute(
+        "SELECT id FROM securities WHERE isin = ?",
+        (isin,)
+        ).fetchone()[0]
+    )
+    del transaction_info["ISIN"]
+    del transaction_info["Product"]
+    return transaction_info 
+
+def load_csv_in_db(csv_file_path: str) -> bool:
     connection = get_connection()
     df = pd.read_csv(csv_file_path)
     df = rename_df(df)
+
+    cursor = connection.execute("SELECT * FROM transactions LIMIT 5")
+    columns = [description[0] for description in cursor.description]
+    
+    # TODO: The things don't come through the if, probably because of securities table
+    if set(df.columns) not in columns:
+            connection.close()
+            return False
+    
     input_db_securities(connection, df)
     df = prepare_df(df, connection)
-    df.to_sql("transactions", connection, if_exists="append", index=False)
-    connection.close()
+    try:
+        df.to_sql("transactions", connection, if_exists="append", index=False)
+        print("Insert successful")
+        connection.close()
+        return True
+    except Exception as e:
+        print("Insert failed:", e)
+        connection.close()
+        return True
 
-def add_transaction_to_db(transaction_info: dict) -> bool:
+def load_single_transaction_to_db(transaction_info: dict) -> bool:
     connection = get_connection()
     cursor = connection.execute("SELECT * FROM transactions LIMIT 5")
     columns = [description[0] for description in cursor.description]
+
+    # TODO: The things don't come through the if, probably because of securities table
     if set(transaction_info.keys()) not in columns:
         connection.close()
         return False
 
-    # TODO: Complete function
-    connection.close()
-    return True
+    input_db_security_single(connection, transaction_info)
+    transaction_info = prepare_dict(transaction_info)
+
+    try:
+        transaction_info.to_sql("transactions", connection, if_exists="append", index=False)
+        print("Insert successful")
+        connection.close()
+        return True
+    except Exception as e:
+        print("Insert failed:", e)
+        connection.close()
+        return True
 
 if __name__ == "__main__":
     print("Running database.py")

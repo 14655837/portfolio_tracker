@@ -55,10 +55,14 @@ class import_transactions_page(QWidget):
     def import_selected_file(self):
         if self.file_path:
             initialize_database()
-            load_csv_in_db(self.file_path)
-            self.file_lable.setText("file uploaded")
-            self.file_lable.setStyleSheet("color: green;")
+            check_load = load_csv_in_db(self.file_path)
+            if check_load:
+                self.file_lable.setText("file uploaded")
+                self.file_lable.setStyleSheet("color: green;")
+            else:
+                self.file_lable.setText("The file does not contain the correct columns!")
+                self.file_lable.setStyleSheet("color: red;")
         else:
-            # ADD error handling in this function!
+            # TODO: ADD good error handling in this function!
             self.file_lable.setText("First select a correct csv file!")
             self.file_lable.setStyleSheet("color: red;")
