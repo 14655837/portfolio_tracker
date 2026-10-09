@@ -66,3 +66,4 @@ class import_transactions_page(QWidget):
             # TODO: ADD good error handling in this function!
             self.file_lable.setText("First select a correct csv file!")
             self.file_lable.setStyleSheet("color: red;")
+            

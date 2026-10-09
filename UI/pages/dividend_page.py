@@ -60,3 +60,4 @@ class dividend_page(QWidget):
             #TODO: ADD ELSE!
             print("Wrong Path!")
             return None
+        

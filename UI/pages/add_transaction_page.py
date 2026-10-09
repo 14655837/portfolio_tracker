@@ -17,7 +17,7 @@ import os
 import datetime
 import logging
 
-from portfolio_tracker.database.database import get_connection, initialize_database, load_single_transaction_to_db
+from portfolio_tracker.database.database import get_connection, initialize_database, load_single_transaction_to_db, check_and_print
 
 logging.disable(logging.CRITICAL)
 
@@ -156,20 +156,21 @@ class add_transaction(QWidget):
             currency_stock = ticker.info.get("currency")
 
             #TODO: Finish
-            self.transaction_dict = {"name": stock_name, "isin": "nvt", "currency":
-                currency_stock, "Datum": transaction_date, "Tijd": "nvt",
-                "Aantal": N_stocks, "Waarde EUR": transaction_value, "Lokale valuta": 
+            self.transaction_dict = {"Product": stock_name, "ISIN": "nvt", 
+                "Datum": transaction_date, "Tijd": "nvt",
+                "Aantal": int(N_stocks), "Waarde EUR": float(transaction_value), "Lokale valuta": 
                 currency_stock, "Koers_valuta": currency_stock, "Beurs": "nvt", 
                 "Uitvoeringsplaats": "nvt", "AutoFX Kosten": 0, 
                 "Transactiekosten en/of kosten van derden EUR": transaction_costs,
-                "Totaal EUR": int(transaction_value) - int(transaction_costs), "Order ID": 
-                "nvt"}
+                "Totaal EUR": float(transaction_value) - float(transaction_costs), "Order ID": 
+                "nvt", "security_id": "nvt", "Koers": float(transaction_value) / int(N_stocks), 
+                "Wisselkoers": None}
 
             initialize_database()
             check_load = load_single_transaction_to_db(self.transaction_dict)
             if check_load:
                 print("Loading worked")
-
+                check_and_print(self.transaction_dict)
                 # Go back to homepage?
             else:
                 print("Something went wrong :(")

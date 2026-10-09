@@ -77,7 +77,7 @@ def input_db_securities(connection, df: pd.DataFrame):
     connection.commit()
 
 def input_db_security_single(connection, transaction_info: dict):
-    security = transaction_info["ISIN", "Product", "Koers_valuta"].drop_duplicates()
+    security = {key: transaction_info[key] for key in ["ISIN", "Product", "Koers_valuta"]}
 
     connection.execute(
         """
@@ -100,14 +100,14 @@ def prepare_df(df, connection):
     return df 
 
 def prepare_dict(transaction_info: dict, connection):
-    transaction_info["security_id"] = transaction_info["ISIN"].map(
-    lambda isin: connection.execute(
+    transaction_info["security_id"] = connection.execute(
         "SELECT id FROM securities WHERE isin = ?",
-        (isin,)
+        (transaction_info["ISIN"],)
         ).fetchone()[0]
-    )
+    
     del transaction_info["ISIN"]
     del transaction_info["Product"]
+
     return transaction_info 
 
 def load_csv_in_db(csv_file_path: str) -> bool:
@@ -119,12 +119,13 @@ def load_csv_in_db(csv_file_path: str) -> bool:
     columns = [description[0] for description in cursor.description]
     
     # TODO: The things don't come through the if, probably because of securities table
-    if set(df.columns) not in columns:
-            connection.close()
-            return False
+    # if set(df.columns) not in columns:
+    #         connection.close()
+    #         return False
     
     input_db_securities(connection, df)
     df = prepare_df(df, connection)
+
     try:
         df.to_sql("transactions", connection, if_exists="append", index=False)
         print("Insert successful")
@@ -135,21 +136,40 @@ def load_csv_in_db(csv_file_path: str) -> bool:
         connection.close()
         return True
 
+def insert_dict(connection, table_name, item_dict):
+    columns = list(item_dict.keys())
+
+    column_sql = ", ".join(f'"{col}"' for col in columns)
+    placeholders = ", ".join("?" for _ in columns)
+
+    query = f"""
+        INSERT INTO {table_name} ({column_sql})
+        VALUES ({placeholders})
+    """
+
+    connection.execute(
+        query,
+        list(item_dict.values())
+    )
+    connection.commit()
+
 def load_single_transaction_to_db(transaction_info: dict) -> bool:
+    transaction_info_copy = transaction_info.copy()
+
     connection = get_connection()
     cursor = connection.execute("SELECT * FROM transactions LIMIT 5")
     columns = [description[0] for description in cursor.description]
 
     # TODO: The things don't come through the if, probably because of securities table
-    if set(transaction_info.keys()) not in columns:
-        connection.close()
-        return False
+    # if set(transaction_info.keys()) not in columns:
+    #     connection.close()
+    #     return False
 
-    input_db_security_single(connection, transaction_info)
-    transaction_info = prepare_dict(transaction_info)
+    input_db_security_single(connection, transaction_info_copy)
+    transaction_info_copy = prepare_dict(transaction_info_copy, connection)
 
     try:
-        transaction_info.to_sql("transactions", connection, if_exists="append", index=False)
+        insert_dict(connection, "transactions", transaction_info_copy)
         print("Insert successful")
         connection.close()
         return True
@@ -157,6 +177,29 @@ def load_single_transaction_to_db(transaction_info: dict) -> bool:
         print("Insert failed:", e)
         connection.close()
         return True
+
+def check_and_print(item_dict: dict):
+    connection = get_connection()
+
+    cursor = connection.execute(
+        """
+        SELECT *
+        FROM transactions
+        WHERE security_id = (
+            SELECT id
+            FROM securities
+            WHERE isin = ?
+        )
+        """,
+        (item_dict["ISIN"],)
+    )
+    
+    columns = [description[0] for description in cursor.description]
+    rows = cursor.fetchall()
+    print(columns)
+    print(rows)
+    
+    connection.close()
 
 if __name__ == "__main__":
     print("Running database.py")

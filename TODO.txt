@@ -11,11 +11,15 @@ Fix new file of DeGiro
 
 Fix placemants of the different parts of the application
 
-Create putting in transactions (buy & sell) by hand
-
 Create watchlist with daily trend and trend since added in watchlist
 
-Put treemap in application
+NEXT JOB:
+Create putting in transactions (buy & sell) by hand
+
+NEXT JOB: 
+Put the menu (that is on the main_page) in all pages. Probably by putting the code in
+	main_window.py and then importing it to the other pages!
+		Maybe move the import transaction and add transaction to a different place!
 
 Add the handling of stock splits in it! Can be done with Ticker.info!
 
@@ -35,6 +39,6 @@ Improve and make new tests!
 Wat is nodig voor MPV?
 
 Oke layout
-Make it workable for forend (add transactions file and manual
+Make it workable for forend (add transactions file and manual)
 Handle stock splits
 Some sort of cache that you don't have to reuplode every time!
