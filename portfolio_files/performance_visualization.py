@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from .time_functions import decide_ytd
 # The following is only used for tests, so not dependend on
 import yfinance as yf
-from .get_portfolio import create_df
+from .get_portfolio import create_df, create_df_from_db
 from .time_functions import find_num_dates, find_all_dates, find_start_date_port, find_today, decide_start_date, find_start_date_port
 from .currency import find_all_eur_usd, give_ticker_eur_usd
 from .positions import find_all_positions
@@ -114,5 +114,6 @@ if __name__ == '__main__':
     print("Running performance_visualization.py")
     print("_______________________________________")
 
-    df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
+    #df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
+    df = create_df_from_db()
     create_all_plots(df)

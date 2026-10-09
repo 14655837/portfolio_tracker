@@ -14,7 +14,7 @@ import pandas as pd
 import yfinance as yf
 import sys
 import os
-import datetime
+from datetime import datetime
 import logging
 
 from portfolio_tracker.database.database import get_connection, initialize_database, load_single_transaction_to_db, check_and_print
@@ -100,7 +100,8 @@ class add_transaction(QWidget):
         stock_name = self.user_stock_name.text()
 
         transaction_date =  self.user_transaction_date.date()
-        transaction_date = transaction_date.toPython() 
+        transaction_date = transaction_date.toPython().strftime("%d-%m-%Y")
+        print(type(transaction_date))
 
         transaction_value = self.transaction_value.text()
         N_stocks = self.number_of_stocks.text()
@@ -119,7 +120,7 @@ class add_transaction(QWidget):
             check_everything_ok = False
 
         #Checks (or above already), that dates are reasonable (before tommorow)
-        if type(transaction_date) != datetime.date:
+        if not is_correct_date(transaction_date):
             print("Wrong format")
             mistakes.append("transaction date")
             check_everything_ok = False
@@ -158,12 +159,12 @@ class add_transaction(QWidget):
             #TODO: Finish
             self.transaction_dict = {"Product": stock_name, "ISIN": "nvt", 
                 "Datum": transaction_date, "Tijd": "nvt",
-                "Aantal": int(N_stocks), "Waarde EUR": float(transaction_value), "Lokale valuta": 
+                "Aantal": str(N_stocks), "Waarde EUR": str(transaction_value), "Lokale valuta": 
                 currency_stock, "Koers_valuta": currency_stock, "Beurs": "nvt", 
                 "Uitvoeringsplaats": "nvt", "AutoFX Kosten": 0, 
-                "Transactiekosten en/of kosten van derden EUR": transaction_costs,
-                "Totaal EUR": float(transaction_value) - float(transaction_costs), "Order ID": 
-                "nvt", "security_id": "nvt", "Koers": float(transaction_value) / int(N_stocks), 
+                "Transactiekosten en/of kosten van derden EUR": str(transaction_costs),
+                "Totaal EUR": str(float(transaction_value) - float(transaction_costs)), "Order ID": 
+                "nvt", "security_id": "nvt", "Koers": str(float(transaction_value) / int(N_stocks)), 
                 "Wisselkoers": None}
 
             initialize_database()
@@ -229,4 +230,21 @@ def is_valid_stock_name(stock_name: str) -> bool:
         return not yf.Ticker(stock_name).history("1d").empty
     except ValueError:
         return False
+
+def is_correct_date(date: str) -> bool:
+    """Check if the date is in day month year format.
     
+    >>> is_correct_date("09-10-2026")
+    True
+    >>> is_correct_date("2026-10-09")
+    False
+    """
+    try:
+        datetime.strptime(date, "%d-%m-%Y")
+        return True
+    except (ValueError, TypeError):
+        return False
+
+if __name__ == "__main__":
+    import doctest
+    doctest.testmod(verbose=True)

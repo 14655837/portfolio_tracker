@@ -7,7 +7,7 @@ from pathlib import Path
 import yfinance as yf
 from .positions import remove_empty_pos_dict
 # The following imports is just for testing, so it's not depended
-from .get_portfolio import create_df
+from .get_portfolio import create_df, create_df_from_db
 from .time_functions import find_today, find_tommorow
 from .currency import give_ticker_eur_usd, decide_usd_eur
 from .positions import find_all_positions, calc_cur_pos_sizes, sort_positions_dict
@@ -177,7 +177,8 @@ if __name__ == "__main__":
     strategy_dict = give_strategy_dict()
 
     #use other files to create the data (pos_dict_sorted) needed to test
-    df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
+    #df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
+    df = create_df_from_db()
     all_positions = find_all_positions(df)
     today = find_today()
     tomorrow = find_tommorow()

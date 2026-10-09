@@ -97,6 +97,13 @@ def prepare_df(df, connection):
         ).fetchone()[0]
     )
     df = df.drop(columns=["ISIN", "Product"])
+
+    waarde_to_correct_format = [waarde.replace(',', '.') for waarde in df['Waarde EUR']]
+    waarde_to_correct_format = pd.to_numeric(waarde_to_correct_format)
+    aantal_to_correct_format = pd.to_numeric(df['Aantal'], downcast='integer')
+    df['Waarde EUR'] = waarde_to_correct_format
+    df['Aantal'] = aantal_to_correct_format
+
     return df 
 
 def prepare_dict(transaction_info: dict, connection):
