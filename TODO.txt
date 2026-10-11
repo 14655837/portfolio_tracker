@@ -30,7 +30,6 @@ Do something with a cache so it can run faster!
 Dividend page
 
 Add new pie_plots:
-	Currencies
 	Strategy
 ANd check how hardcodes the pie plots are with ETFS and crypto like things
 
@@ -39,6 +38,7 @@ Improve and make new tests!
 Wat is nodig voor MPV?
 
 Oke layout
-Make it workable for forend (add transactions file and manual)
+Make it workable for forend (add transactions file and manual) /
 Handle stock splits
 Some sort of cache that you don't have to reuplode every time!
+Make it that the vizualisations work without a download upfront

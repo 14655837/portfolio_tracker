@@ -67,12 +67,14 @@ class pie_page(QWidget):
         self.btn_country = QPushButton("Country")
         self.btn_sector = QPushButton("Sector")
         self.btn_industry = QPushButton("Industry")
+        self.btn_currency = QPushButton("Currency")
 
         self.btn_positions.setCheckable(True)
         self.btn_types.setCheckable(True)
         self.btn_country.setCheckable(True)
         self.btn_sector.setCheckable(True)
         self.btn_industry.setCheckable(True)
+        self.btn_currency.setCheckable(True)
 
         self.chart_group = QButtonGroup(self)
         self.chart_group.setExclusive(True)
@@ -81,12 +83,14 @@ class pie_page(QWidget):
         self.chart_group.addButton(self.btn_country)
         self.chart_group.addButton(self.btn_sector)
         self.chart_group.addButton(self.btn_industry)
+        self.chart_group.addButton(self.btn_currency)
 
         button_row.addWidget(self.btn_positions)
         button_row.addWidget(self.btn_types)
         button_row.addWidget(self.btn_country)
         button_row.addWidget(self.btn_sector)
         button_row.addWidget(self.btn_industry)
+        button_row.addWidget(self.btn_currency)
 
         self.pie_page.addLayout(button_row)
 
@@ -95,6 +99,7 @@ class pie_page(QWidget):
         self.btn_country.clicked.connect(lambda: self.pie_figure("pie_plot_country"))
         self.btn_sector.clicked.connect(lambda: self.pie_figure("pie_plot_sectors"))
         self.btn_industry.clicked.connect(lambda: self.pie_figure("pie_plot_industry"))
+        self.btn_currency.clicked.connect(lambda: self.pie_figure("pie_plot_currency"))
 
         self.btn_positions.click()
 

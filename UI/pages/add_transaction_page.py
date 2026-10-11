@@ -133,7 +133,7 @@ class add_transaction(QWidget):
         else:
             print("Correct format")
 
-        if not is_integer(N_stocks):
+        if not is_number(N_stocks):
             print("Wrong format")
             mistakes.append("Number of stocks")
             check_everything_ok = False
@@ -151,20 +151,36 @@ class add_transaction(QWidget):
             self.mistake_label.setText(f"Wrong format in {mistakes}")
             self.mistake_label.setStyleSheet("color: red;")
         else:
-            self.mistake_label.setText("")
-            self.mistake_label.setStyleSheet("color: black;")
             ticker = yf.Ticker(stock_name)
             currency_stock = ticker.info.get("currency")
 
+            #retrieve possible ISIN:
+            connection = get_connection()
+            isin_retriev = connection.execute("SELECT isin FROM securities WHERE name = ?",
+                (stock_name,)
+            )
+
+            rows = isin_retriev.fetchall()
+            assert len(rows) == 0 or len(rows) == 1
+
+            if len(rows) == 1:
+                isin = rows[0]
+                connection.close()
+            else:
+                query = "SELECT COUNT(isin) FROM securities"
+                num_securities = connection.execute(query).fetchone()[0]
+                isin = str(num_securities + 1)
+                connection.close()
+
             #TODO: Finish
-            self.transaction_dict = {"Product": stock_name, "ISIN": "nvt", 
+            self.transaction_dict = {"Product": stock_name, "ISIN": isin, 
                 "Datum": transaction_date, "Tijd": "nvt",
                 "Aantal": str(N_stocks), "Waarde EUR": str(transaction_value), "Lokale valuta": 
                 currency_stock, "Koers_valuta": currency_stock, "Beurs": "nvt", 
                 "Uitvoeringsplaats": "nvt", "AutoFX Kosten": 0, 
                 "Transactiekosten en/of kosten van derden EUR": str(transaction_costs),
                 "Totaal EUR": str(float(transaction_value) - float(transaction_costs)), "Order ID": 
-                "nvt", "security_id": "nvt", "Koers": str(float(transaction_value) / int(N_stocks)), 
+                "nvt", "security_id": "nvt", "Koers": str(float(transaction_value) / float(N_stocks)), 
                 "Wisselkoers": None}
 
             initialize_database()
@@ -172,9 +188,13 @@ class add_transaction(QWidget):
             if check_load:
                 print("Loading worked")
                 check_and_print(self.transaction_dict)
+                self.mistake_label.setText("Transaction Uploaded")
+                self.mistake_label.setStyleSheet("color: green;")
                 # Go back to homepage?
             else:
                 print("Something went wrong :(")
+                self.mistake_label.setText("Something went wrong :(")
+                self.mistake_label.setStyleSheet("color: red;")
 
 def is_number(input: str) -> bool:
     """Check if the number in the string is in actuality a 

@@ -1,7 +1,7 @@
 import pandas as pd
 import json
 from .time_functions import str_to_datetime
-from portfolio_tracker.database.database import get_connection
+from portfolio_tracker.database.database import get_connection, initialize_database
 from pathlib import Path
 import sqlite3
 
@@ -135,14 +135,14 @@ if __name__ == "__main__":
     print("_________________________")
     # df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
     # print(df.head())
-    #initialize_database()
+    initialize_database()
     
-    df = create_df_from_db()
-    print(df)
-    print(df.columns)
-    for column in df.columns:
-        print(f"{column}: {type(df[column][0])}")
-        print(f"{column}: {type(df[column].iloc[-1])}")
+    # df = create_df_from_db()
+    # print(df)
+    # print(df.columns)
+    # for column in df.columns:
+    #     print(f"{column}: {type(df[column][0])}")
+    #     print(f"{column}: {type(df[column].iloc[-1])}")
 
     # df2 = df[df["Product"] == "VUSA.AS"]
     # print(sum(df2["Aantal"]))

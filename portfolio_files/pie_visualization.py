@@ -26,8 +26,10 @@ def pie_plot_all(position_dict_sorted: dict) -> None:
         print(first_key, type(position_dict_sorted[first_key]))
         print("Wrong input in pie_plot_all")
         return
+    
     if 0 in position_dict_sorted.values():
         position_dict_sorted = remove_empty_pos_dict(position_dict_sorted)
+
     plt.figure(figsize=(8, 8))
     plt.pie(position_dict_sorted.values(), labels = position_dict_sorted.keys(), autopct= '%1.1f%%')
     plt.title("All positions plotted out")
@@ -96,7 +98,9 @@ def get_information(stock_name: str) -> dict:
     sector = info.get("sector")
     industry = info.get("industry")
     country = info.get("country")
-    return {"type": type, "sector": sector, "industry": industry, "country": country}
+    currency = info.get("currency")
+    return {"type": type, "sector": sector, "industry": industry, 
+            "country": country, "currency": currency}
 
 def get_information_all(positions_dict: list) -> dict:
     """Retrievs all the info for the different pie plots for all the stocks"""
@@ -151,6 +155,14 @@ def create_country_pie_plot(all_information: dict, position_sizes_dict: dict) ->
     plt.pie(country_value.values(), labels = country_value.keys(), autopct= '%1.1f%%')
     plt.title("Country")
     plt.savefig(PROJECT_DIR + '/figures/pie_figures/pie_plot_country.png', dpi=300, bbox_inches='tight')
+    plt.close()
+
+def create_country_pie_plot(all_information: dict, position_sizes_dict: dict) -> None:
+    currency_value = create_info_dict(all_information, position_sizes_dict, "currency")
+    plt.figure(figsize=(8, 8))
+    plt.pie(currency_value.values(), labels = currency_value.keys(), autopct= '%1.1f%%')
+    plt.title("Currency")
+    plt.savefig(PROJECT_DIR + '/figures/pie_figures/pie_plot_currency.png', dpi=300, bbox_inches='tight')
     plt.close()
 
 def create_stategy_plot(strat_dict: dict) -> None:
