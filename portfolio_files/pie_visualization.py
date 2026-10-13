@@ -181,6 +181,16 @@ def create_stategy_plot(strat_dict: dict) -> None:
     plt.savefig(PROJECT_DIR + '/figures/pie_figures/strategies.png', dpi=300, bbox_inches='tight')
     plt.close()
 
+def create_all_pie_plots(positions_sorted_dict: dict) -> None:
+    positions_sorted_dict = remove_empty_pos_dict(positions_sorted_dict)
+    all_info = get_information_all(positions_sorted_dict)
+
+    pie_plot_all(positions_sorted_dict)
+    create_type_pie_plot(all_info, positions_sorted_dict)
+    create_sector_pie_plot(all_info, positions_sorted_dict)
+    create_industry_pie_plot(all_info, positions_sorted_dict)
+    create_country_pie_plot(all_info, positions_sorted_dict)
+
 if __name__ == "__main__":
     print("Running pie_visualization.py")
     print("_____________________________")
@@ -199,12 +209,5 @@ if __name__ == "__main__":
 
     pos_dict = calc_cur_pos_sizes(df, all_positions, start_date = today, end_date = tomorrow, usd_to_eur = usd_eur)
     pos_dict_sorted = sort_positions_dict(pos_dict)
+    create_all_pie_plots(pos_dict_sorted)
 
-    pie_plot_all(pos_dict_sorted)
-    all_info = get_information_all(pos_dict_sorted)
-    create_type_pie_plot(all_info, pos_dict_sorted)
-    create_sector_pie_plot(all_info, pos_dict_sorted)
-    create_industry_pie_plot(all_info, pos_dict_sorted)
-    create_country_pie_plot(all_info, pos_dict_sorted)
-    # plot_strat_dict = create_stategy_dict(pos_dict_sorted, strategy_dict)
-    # create_stategy_plot(plot_strat_dict)

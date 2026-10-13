@@ -175,11 +175,11 @@ class add_transaction(QWidget):
             #TODO: Finish
             self.transaction_dict = {"Product": stock_name, "ISIN": isin, 
                 "Datum": transaction_date, "Tijd": "nvt",
-                "Aantal": str(N_stocks), "Waarde EUR": str(transaction_value), "Lokale valuta": 
+                "Aantal": str(N_stocks), "Waarde EUR": "-" + str(transaction_value), "Lokale valuta": 
                 currency_stock, "Koers_valuta": currency_stock, "Beurs": "nvt", 
-                "Uitvoeringsplaats": "nvt", "AutoFX Kosten": 0, 
-                "Transactiekosten en/of kosten van derden EUR": str(transaction_costs),
-                "Totaal EUR": str(float(transaction_value) - float(transaction_costs)), "Order ID": 
+                "Uitvoeringsplaats": "nvt", "AutoFX Kosten": 0.0, 
+                "Transactiekosten en/of kosten van derden EUR": float(transaction_costs) * -1,
+                "Totaal EUR": str(-float(transaction_value) - float(transaction_costs)), "Order ID": 
                 "nvt", "security_id": "nvt", "Koers": str(float(transaction_value) / float(N_stocks)), 
                 "Wisselkoers": None}
 

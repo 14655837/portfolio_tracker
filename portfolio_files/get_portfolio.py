@@ -5,7 +5,7 @@ from portfolio_tracker.database.database import get_connection, initialize_datab
 from pathlib import Path
 import sqlite3
 
-BASE_DIR = Path(__file__).resolve().parent  # folder this .py file lives in
+BASE_DIR = Path(__file__).resolve().parent  # folder this .py file is in
 STOCK_TRANSLATIONS_PATH = BASE_DIR / "stock_translations.json"
 
 def load_stock_translations() -> dict:
@@ -89,22 +89,6 @@ def create_df(name_file: str) -> pd.DataFrame:
     df = df.reset_index(drop=True)
     return df
 
-def prepare_transacions_db(df: pd.core.frame.DataFrame) -> pd.core.frame.DataFrame:
-    """Sets the pandas DataFrame in good format
-    
-    Input: pandas dataframe of the tarnsactions
-    output: pandas dataframe of the tarnsactions in good format"""
-
-    # the following is done so the column 'Waarde' can be converted to a float
-    #waarde_to_correct_format = [waarde.replace(',', '.') for waarde in df['Waarde EUR']]
-    #waarde_to_correct_format = pd.to_numeric(waarde_to_correct_format)
-    aantal_to_correct_format = pd.to_numeric(df['Aantal'], downcast='integer')
-    #AutoFX_Kosten_t_c_f = pd.to_numeric
-    #df['Waarde'] = waarde_to_correct_format
-    df['Aantal'] = aantal_to_correct_format
-
-    return df
-
 def create_df_from_db():
     connection = get_connection()
     df = pd.read_sql_query(
@@ -147,7 +131,7 @@ if __name__ == "__main__":
     # df2 = df[df["Product"] == "VUSA.AS"]
     # print(sum(df2["Aantal"]))
 
-    # connection = get_connection()
-    # connection.execute("DROP TABLE IF EXISTS transactions")
-    # connection.execute("DROP TABLE IF EXISTS securities")
-    # connection.close()
+    connection = get_connection()
+    connection.execute("DROP TABLE IF EXISTS transactions")
+    connection.execute("DROP TABLE IF EXISTS securities")
+    connection.close()

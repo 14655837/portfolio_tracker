@@ -1,39 +1,32 @@
 TODO List:
 
-Create application!
-	Make the list with all the current positions, the sizes and the profit/ loss : CHECK
-	Make it possible to press on the pie chert and pick other pie charts : CHECK
-	Make it possible to press on the performance chart and pick another Index: Check
-
-Fix new file of DeGiro
-	Create a sheet myself, with only the usefull columns, remove the rest
-	Create a dict or scheme with all the old names and the short names that yf uses (with multiple options maybe)
-
 Fix placemants of the different parts of the application
 
-Create watchlist with daily trend and trend since added in watchlist
-
 NEXT JOB:
-Create putting in transactions (buy & sell) by hand
+
+Add the handling of stock splits in it! Can be done with Ticker.info!
+	Probably already fixed!
 
 NEXT JOB: 
 Put the menu (that is on the main_page) in all pages. Probably by putting the code in
 	main_window.py and then importing it to the other pages!
 		Maybe move the import transaction and add transaction to a different place!
 
-Add the handling of stock splits in it! Can be done with Ticker.info!
-
 Make the plots working inside the application! (so it can reload)
 
 Do something with a cache so it can run faster!
 
-Dividend page
+Improve Dividend page
 
 Add new pie_plots:
 	Strategy
 ANd check how hardcodes the pie plots are with ETFS and crypto like things
 
 Improve and make new tests!
+
+Page where data can be removed
+
+Handling of creation of empty plots
 
 Wat is nodig voor MPV?
 
@@ -42,3 +35,7 @@ Make it workable for forend (add transactions file and manual) /
 Handle stock splits
 Some sort of cache that you don't have to reuplode every time!
 Make it that the vizualisations work without a download upfront
+
+
+Maybe Later
+Create watchlist with daily trend and trend since added in watchlist

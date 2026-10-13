@@ -86,7 +86,7 @@ def compare_perf_to_etf(performance_port: np.array, performance_etf: np.array, e
     plt.savefig(PROJECT_DIR + "/figures/performance_figures/" + title + ".png", dpi=300, bbox_inches='tight')
     plt.close()
 
-def create_all_plots(df, etfs: dict = {"VUSA.AS": "S&P 500", "VWRL.AS": "All World", "IAEX.AS": "AEX"}):
+def create_all_performance_plots(df, etfs: dict = {"VUSA.AS": "S&P 500", "VWRL.AS": "All World", "IAEX.AS": "AEX"}):
     all_positons = find_all_positions(df)
     today = find_today()
     start_date = find_start_date_port(df)
@@ -97,10 +97,10 @@ def create_all_plots(df, etfs: dict = {"VUSA.AS": "S&P 500", "VWRL.AS": "All Wor
     all_values_all_stocks, original_input = portfolio_input_and_value(df, all_positons, num_dates, all_dates, eurusd_data, start_date)
     averages = avg_array_axis0(all_values_all_stocks)
     averages_initial = avg_array_axis0(original_input)
+    
     plot_value_vs_initial(averages, averages_initial, "Value vs invested capital")
     performance = calc_relative_performance_spec_start(averages, averages_initial, 'All')
     plot_portfolio_perf(performance)
-
 
     for etf, name in etfs.items():
         data_if_etf = np.array(all_input_to_etf(df, etf, all_dates, start_date, today))

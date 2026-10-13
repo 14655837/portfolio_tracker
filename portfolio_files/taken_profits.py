@@ -1,3 +1,5 @@
+import pandas as pd
+
 from .get_portfolio import create_df
 from .positions import find_all_positions
 
@@ -5,16 +7,17 @@ def calc_profit_pos(df, pos_name: str) -> float:
     """Calculates the realized profit or loss on a position, if
     anything has sold"""
     df_pos = df[df['Product'] == pos_name]
+    if len(df_pos) == 0:
+        return 0.0
 
     # varibles to keep track of things
     total_value_buy = 0.0
     num_stocks = 0
     taken_profit = 0.0
 
-
-    # for i in df_pos.index:
-    for i, _ in df_pos.sort_values(["Datum", "Tijd"]).iterrows():
+    for i, _ in df_pos.sort_values(["Datum"]).iterrows():
         num_transaction = df_pos['Aantal'][i]
+        print(num_transaction, df_pos['Waarde'][i])
         if num_transaction > 0:
             total_value_buy += -(df_pos['Waarde'][i])
             num_stocks += num_transaction
@@ -47,6 +50,17 @@ def calc_profit_total(df, all_positions) -> float:
 #   BTI:     +259.36     259.5
 #   VUSA:    €313.92     281.45
 #   Only mistake at VUSA (can be a mistake in getquin by me), so code appears to be correct
+
+def calc_tranasaction_costs(df: pd.DataFrame) -> float:
+    """Calculates the made costs from transactions, like the transaction cost
+    itself and the aut_fx costs. It returns a flaot, which is always negative (or 0)"""
+    column_transact = df["Transactiekosten en/of kosten van derden EUR"]
+    column_transact = column_transact.fillna(0)
+    transaction_costs = sum(column_transact)
+    autofx_cost = sum(df["AutoFX Kosten"])
+    
+    assert(transaction_costs <= 0 and autofx_cost <= 0)
+    return transaction_costs + autofx_cost
 
 if __name__ == '__main__':
     print("Running profits.py")

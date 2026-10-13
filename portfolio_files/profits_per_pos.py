@@ -40,7 +40,7 @@ def average_order_price(df, index_per_pos: dict):
             else:
                 neg_transactions.append((change, num_stock))
         num_bought_stocks = sum([trans[1] for trans in pos_transactions])
-        avg_stock_price = sum([trans[0] for trans in pos_transactions]) / num_bought_stocks
+        avg_stock_price = sum([trans[0] for trans in pos_transactions]) / num_bought_stocks if num_bought_stocks != 0 else 0
         # num_sold_stocks is changed to pos, to make it more natural to work with
         #   originally it was minus, because the change of number of stock was negative, since it was sold
         num_sold_stocks = -sum([trans[1] for trans in neg_transactions])

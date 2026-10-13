@@ -89,6 +89,23 @@ def input_db_security_single(connection, transaction_info: dict):
 
     connection.commit()
 
+def fix_types(df: pd.DataFrame) -> pd.DataFrame:
+    waarde_to_correct_format = [waarde.replace(',', '.') for waarde in df['Waarde EUR']]
+    waarde_to_correct_format = pd.to_numeric(waarde_to_correct_format)
+    aantal_to_correct_format = pd.to_numeric(df['Aantal'], downcast='integer')
+    df['Waarde EUR'] = waarde_to_correct_format
+    df['Aantal'] = aantal_to_correct_format
+
+    tran_column = "Transactiekosten en/of kosten van derden EUR"
+    df[tran_column] = df[tran_column].fillna(value=0.0)
+    tran_value = [str(value).replace(",", ".") for value in df[tran_column]]
+    df[tran_column] = pd.to_numeric(tran_value, downcast='float')
+
+    auto_fx = [str(value).replace(',', '.') for value in df['AutoFX Kosten']]
+    df["AutoFX Kosten"] = pd.to_numeric(auto_fx, downcast='float')
+
+    return df
+
 def prepare_df(df, connection):
     df["security_id"] = df["ISIN"].map(
     lambda isin: connection.execute(
@@ -98,11 +115,7 @@ def prepare_df(df, connection):
     )
     df = df.drop(columns=["ISIN", "Product"])
 
-    waarde_to_correct_format = [waarde.replace(',', '.') for waarde in df['Waarde EUR']]
-    waarde_to_correct_format = pd.to_numeric(waarde_to_correct_format)
-    aantal_to_correct_format = pd.to_numeric(df['Aantal'], downcast='integer')
-    df['Waarde EUR'] = waarde_to_correct_format
-    df['Aantal'] = aantal_to_correct_format
+    df = fix_types(df)
 
     return df 
 
