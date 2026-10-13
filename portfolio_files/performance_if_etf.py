@@ -2,7 +2,6 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 from datetime import datetime
-# The following is only used for tests, so not dependend on
 from .get_portfolio import create_df
 from .time_functions import find_num_dates, find_all_dates, find_start_date_port, find_today
 from .currency import find_all_eur_usd, give_ticker_eur_usd

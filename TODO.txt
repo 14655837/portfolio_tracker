@@ -5,7 +5,6 @@ Fix placemants of the different parts of the application
 NEXT JOB:
 
 Add the handling of stock splits in it! Can be done with Ticker.info!
-	Probably already fixed!
 
 NEXT JOB: 
 Put the menu (that is on the main_page) in all pages. Probably by putting the code in
@@ -23,6 +22,7 @@ Add new pie_plots:
 ANd check how hardcodes the pie plots are with ETFS and crypto like things
 
 Improve and make new tests!
+	Continue insert_all_dates_etf if test_performance_if_etf.py
 
 Page where data can be removed
 
