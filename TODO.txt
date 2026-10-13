@@ -20,7 +20,8 @@ Improve Dividend page
 Add new pie_plots:
 	Strategy
 ANd check how hardcodes the pie plots are with ETFS and crypto like things
-
+	The if None: make ETF
+	
 Improve and make new tests!
 	Continue insert_all_dates_etf if test_performance_if_etf.py
 

@@ -272,3 +272,4 @@ class home_page(QWidget):
             }
         """)
         self.main_layout.addWidget(menu_bar)
+        

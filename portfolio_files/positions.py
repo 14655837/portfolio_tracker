@@ -13,6 +13,8 @@ def test_all_positive(some_array: np.array) -> None:
 
 def find_num_stock_pos(df: pd.core.frame.DataFrame, stock_name: str) -> int:
     """Finds the current number of stocks for a position in the portofolio"""
+    if "Product" and "Aantal" not in list(df.columns):
+        return 0
     df_stock = df[df['Product'] == stock_name]
     return sum([num for num in df_stock['Aantal'].values])
 
@@ -21,6 +23,9 @@ def adjust_usd_to_euro(pos_dict: dict, df: pd.core.frame.DataFrame, usd_to_eur: 
     
     It assumes a dictionairy with position names and value of those positions.
     It also assumes that the df is a transaction table in a DeGiro format."""
+    if "Product" and "Aantal" not in list(df.columns):
+        return dict()
+
     for pos_name in pos_dict.keys():
         if df[df['Product'] == pos_name]['Currency'].values[0] == 'USD':
             pos_dict[pos_name] *= usd_to_eur
@@ -30,7 +35,7 @@ def calc_cur_pos_sizes(df_transactions: pd.core.frame.DataFrame, pos_names: list
     """Downnloads the data for all the positions from today till tommorow"""
     warnings.simplefilter(action='ignore', category=FutureWarning)
 
-    data_dict = {pos: yf.download(pos, start = start_date, end = end_date, auto_adjust = True)['Close'][pos].iloc[0] * find_num_stock_pos(df_transactions, pos) for pos in pos_names}
+    data_dict = {pos: yf.download(pos, start = start_date, end = end_date, auto_adjust = True)['Close'][pos].iloc[-1] * find_num_stock_pos(df_transactions, pos) for pos in pos_names}
     data_dict_eur = adjust_usd_to_euro(data_dict, df_transactions, usd_to_eur)
     return data_dict_eur
 
@@ -56,9 +61,13 @@ def give_sorted_pos_dict(df_transactions: pd.core.frame.DataFrame, pos_names: li
     return sort_positions_dict(pos_dict)
 
 def find_all_positions(df) -> list:
+    if 'Product' not in df.columns:
+        return []
+    
     all_positions = list(set(df['Product']))
     if 'CTEV' in all_positions:
         all_positions.remove('CTEV')
+        
     return all_positions
 
 if __name__ == '__main__':
