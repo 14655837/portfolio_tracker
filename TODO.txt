@@ -21,6 +21,7 @@ Add new pie_plots:
 	Strategy
 ANd check how hardcodes the pie plots are with ETFS and crypto like things
 	The if None: make ETF -> use the function for type to make it either ETF or Crypto!
+		This is only still the case with Country
 	
 Improve and make new tests!
 

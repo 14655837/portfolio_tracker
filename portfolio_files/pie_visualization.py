@@ -89,14 +89,27 @@ def get_type_of_investment(info) -> str:
     else:
         return type
 
+def get_sector_or_industry(ticker, info_type: str) -> str:
+    """"""
+    info = ticker.info
+    sector_or_industry = info.get(info_type)
+    if sector_or_industry == None:
+        equity_type = info.get("typeDisp")
+        if equity_type == "Cryptocurrency":
+            sector_or_industry = "Crypto"
+        else:
+            sector_or_industry = equity_type
+
+    return sector_or_industry
+
 def get_information(stock_name: str) -> dict:
     """Finds the sector, industry and country of a stock and saves 
     them in a dictionary"""
     ticker = yf.Ticker(stock_name)
     info = ticker.info
     type = get_type_of_investment(info)
-    sector = info.get("sector")
-    industry = info.get("industry")
+    sector = get_sector_or_industry(ticker, "sector")
+    industry = get_sector_or_industry(ticker, "industry") #info.get("industry")
     country = info.get("country")
     currency = info.get("currency")
     return {"type": type, "sector": sector, "industry": industry, 
@@ -121,7 +134,7 @@ def create_info_dict(all_information: dict, position_sizes_dict: dict, info_type
             info_value[info] = position_sizes_dict[pos]
         else:
             info_value[info] += position_sizes_dict[pos]
-    if info_type in ["sector", "industry"] and None in info_value.keys():
+    if info_type in ["sector", "industry"] and None in info_value.keys(): 
         info_value["ETF"] = info_value.pop(None)
     return dict(sorted(info_value.items(), key=lambda item: item[1]))
 
@@ -157,7 +170,7 @@ def create_country_pie_plot(all_information: dict, position_sizes_dict: dict) ->
     plt.savefig(PROJECT_DIR + '/figures/pie_figures/pie_plot_country.png', dpi=300, bbox_inches='tight')
     plt.close()
 
-def create_country_pie_plot(all_information: dict, position_sizes_dict: dict) -> None:
+def create_currency_pie_plot(all_information: dict, position_sizes_dict: dict) -> None:
     currency_value = create_info_dict(all_information, position_sizes_dict, "currency")
     plt.figure(figsize=(8, 8))
     plt.pie(currency_value.values(), labels = currency_value.keys(), autopct= '%1.1f%%')
@@ -190,6 +203,7 @@ def create_all_pie_plots(positions_sorted_dict: dict) -> None:
     create_sector_pie_plot(all_info, positions_sorted_dict)
     create_industry_pie_plot(all_info, positions_sorted_dict)
     create_country_pie_plot(all_info, positions_sorted_dict)
+    create_currency_pie_plot(all_info, positions_sorted_dict)
 
 if __name__ == "__main__":
     print("Running pie_visualization.py")

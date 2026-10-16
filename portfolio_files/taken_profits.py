@@ -17,7 +17,6 @@ def calc_profit_pos(df, pos_name: str) -> float:
 
     for i, _ in df_pos.sort_values(["Datum"]).iterrows():
         num_transaction = df_pos['Aantal'][i]
-        print(num_transaction, df_pos['Waarde'][i])
         if num_transaction > 0:
             total_value_buy += -(df_pos['Waarde'][i])
             num_stocks += num_transaction

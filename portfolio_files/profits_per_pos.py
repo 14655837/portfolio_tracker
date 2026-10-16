@@ -68,27 +68,6 @@ def print_all_profits(pos_dict_sorted: dict, total_buy_price: dict, all_position
         print_profit(pos_dict_sorted[pos], total_buy_price[pos], pos)
     return
 
-def prepare_insights(df):
-    all_positions = find_all_positions(df)
-    today = find_today()
-    tomorrow = find_tommorow()
-    ticker_uds_eur = give_ticker_eur_usd()
-    usd_eur = decide_usd_eur(ticker_uds_eur)
-    sorted_pos_dict = give_sorted_pos_dict(df, all_positions, start_date = today, end_date = tomorrow, usd_to_eur = usd_eur)
-
-    transaction_per_pos = make_dict_index_tran_per_pos(df, all_positions)
-    _, total_buy_price = average_order_price(df, transaction_per_pos)
-    return sorted_pos_dict, total_buy_price
-
-def give_insights(pos_dict_sorted: dict, total_buy_price: dict):
-    """Gives a dict with all the positions and its profit in percentages"""
-    df = pd.DataFrame()
-    df['Positions'] = list(pos_dict_sorted.keys())
-    df['Profit'] = [pos_dict_sorted[pos] - total_buy_price[pos] for pos in df['Positions']]
-    df['Procentual profit'] = [df['Profit'][df['Positions'] == pos].item() / total_buy_price[pos] if total_buy_price[pos] > 0 else 0 for pos in df['Positions']]
-    df['Procentual profit'] = df['Procentual profit'] * 100
-    return df
-
 if __name__ == '__main__':
     print("Running profits_per_pos.py")
     print("___________________________")

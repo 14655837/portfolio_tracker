@@ -11,14 +11,8 @@ from matplotlib.figure import Figure
 from PySide6.QtGui import QPixmap, QColor
 from pathlib import Path
 import pandas as pd
-import sys
 import os
 
-from portfolio_tracker.portfolio_files.get_portfolio import create_df
-from portfolio_tracker.portfolio_files.profits_per_pos import prepare_insights, give_insights, make_dict_index_tran_per_pos, average_order_price
-from portfolio_tracker.portfolio_files.time_functions import find_num_dates, find_all_dates, find_start_date_port, find_today, find_tommorow
-from portfolio_tracker.portfolio_files.currency import find_all_eur_usd, give_ticker_eur_usd, decide_usd_eur
-from portfolio_tracker.portfolio_files.positions import find_all_positions, give_sorted_pos_dict
 from portfolio_tracker.portfolio_files.dividend import dividends_per_year, div_per_year_plot
 from portfolio_tracker.UI.pages.pie_page import ImageLabel
 
