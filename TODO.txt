@@ -20,14 +20,16 @@ Improve Dividend page
 Add new pie_plots:
 	Strategy
 ANd check how hardcodes the pie plots are with ETFS and crypto like things
-	The if None: make ETF
+	The if None: make ETF -> use the function for type to make it either ETF or Crypto!
 	
 Improve and make new tests!
-	Continue insert_all_dates_etf if test_performance_if_etf.py
 
 Page where data can be removed
 
 Handling of creation of empty plots
+
+Consider:
+In if_etf, I remove the total sell of the invested capital, but should I do that? And do I also do that with stocks. I should probably remove the corresponding invested capital. So removing: Amount / (1 + profit percentage (e.g. 40) / 100)
 
 Wat is nodig voor MPV?
 

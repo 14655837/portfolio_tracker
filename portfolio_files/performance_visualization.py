@@ -116,4 +116,4 @@ if __name__ == '__main__':
 
     #df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
     df = create_df_from_db()
-    create_all_plots(df)
+    create_all_performance_plots(df)

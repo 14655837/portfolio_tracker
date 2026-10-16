@@ -11,9 +11,10 @@ from PySide6.QtGui import QPixmap, QColor
 from pathlib import Path
 import sys
 import os
+import pandas as pd
 
-from portfolio_tracker.portfolio_files.get_portfolio import create_df_from_db
-from portfolio_tracker.portfolio_files.profits_per_pos import prepare_insights, give_insights, make_dict_index_tran_per_pos, average_order_price
+from portfolio_tracker.portfolio_files.get_portfolio import create_df_from_db, create_df
+from portfolio_tracker.portfolio_files.profits_per_pos import give_insights, make_dict_index_tran_per_pos, average_order_price
 from portfolio_tracker.portfolio_files.time_functions import find_num_dates, find_all_dates, find_start_date_port, find_today, find_tommorow
 from portfolio_tracker.portfolio_files.currency import find_all_eur_usd, give_ticker_eur_usd, decide_usd_eur
 from portfolio_tracker.portfolio_files.positions import find_all_positions, give_sorted_pos_dict
@@ -34,6 +35,17 @@ from portfolio_tracker.UI.pages.import_transactions_page import import_transacti
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+def give_insights(pos_dict_sorted: dict, total_buy_price: dict):
+    """Gives a dict with all the positions and its profit in percentages"""
+    df = pd.DataFrame()
+    df['Positions'] = list(pos_dict_sorted.keys())
+    df['Profit'] = [pos_dict_sorted[pos] - total_buy_price[pos] for pos in df['Positions']]
+    df['Procentual profit'] = [df['Profit'][df['Positions'] == pos].item() / 
+                total_buy_price[pos] if total_buy_price[pos] > 0 else 0 
+                for pos in df['Positions']]
+    df['Procentual profit'] = df['Procentual profit'] * 100
+    return df
+
 class main_window(QMainWindow):
     def __init__(self, transactions_file_path):
         super().__init__()
@@ -41,7 +53,6 @@ class main_window(QMainWindow):
 
         #connection = get_connection()
         initialize_database()
-        self.df = create_df_from_db()
         self.create_data()
 
         self.setFixedSize(QSize(800, 800))
@@ -65,29 +76,69 @@ class main_window(QMainWindow):
         self.stack.addWidget(self.imp_transaction_page) #index 5
         self.stack.addWidget(self.add_transaction_page) # index 6
 
-        self.home_page.more_pie_but.clicked.connect(lambda: self.stack.setCurrentIndex(1))
+        self.connect_home_buttons()
         self.pie_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
-
-        self.home_page.more_perf_but.clicked.connect(lambda: self.stack.setCurrentIndex(2))
         self.performance_fig_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
-
-        self.home_page.dividend_but.clicked.connect(lambda: self.stack.setCurrentIndex(3))
         self.dividend_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
-
-        self.home_page.treemap_but.clicked.connect(lambda: self.stack.setCurrentIndex(4))
         self.treemap_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
 
+        self.imp_transaction_page.back_btn.clicked.connect(
+            lambda: self.go_home_and_reload(self.imp_transaction_page.change)
+        )
+        self.add_transaction_page.back_btn.clicked.connect(
+                    lambda: self.go_home_and_reload(self.add_transaction_page.change)
+            )
+        # pages that are rebuilt on reload: attribute name -> (stack index, how to build it)
+        self._page_specs = {
+            "pie_page":             (1, lambda: pie_page()),
+            "performance_fig_page": (2, lambda: perf_fig_page()),
+            "dividend_page":        (3, lambda: dividend_page(self.dividend_data)),
+            "treemap_page":         (4, lambda: treemap_page()),
+        }
+
+    def go_home_and_reload(self, change: bool):
+        self.stack.setCurrentIndex(0)
+        if change == True:
+            change = False
+            self.reload_all()
+
+    def reload_all(self):
+        self.create_data()
+
+        self.replace_home_page()
+        self.pie_page = self.replace_page(self.pie_page, pie_page(), 1)
+        self.performance_fig_page = self.replace_page(self.performance_fig_page,
+                                                       perf_fig_page(), 2)
+        self.dividend_page = self.replace_page(self.dividend_page, dividend_page(
+            self.dividend_data), 3)
+        self.treemap_page = self.replace_page(self.treemap_page, treemap_page(), 4)
+
+    def replace_page(self, old_page, new_page, index):
+        self.stack.insertWidget(index, new_page)    # put the new page in the same spot
+        self.stack.removeWidget(old_page)           # take the old page out
+        old_page.deleteLater()                      # delete the old page
+        new_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
+        return new_page
+
+    def replace_home_page(self):
+        new_page = home_page(self.insights, self.overview)
+        self.stack.insertWidget(0, new_page)
+        self.stack.removeWidget(self.home_page)
+        self.home_page.deleteLater()
+        self.home_page = new_page
+        self.connect_home_buttons()          # the new page has new buttons
+        self.stack.setCurrentIndex(0)        # make sure we stay on the home page
+
+    def connect_home_buttons(self):
+        self.home_page.more_pie_but.clicked.connect(lambda: self.stack.setCurrentIndex(1))
+        self.home_page.more_perf_but.clicked.connect(lambda: self.stack.setCurrentIndex(2))
+        self.home_page.dividend_but.clicked.connect(lambda: self.stack.setCurrentIndex(3))
+        self.home_page.treemap_but.clicked.connect(lambda: self.stack.setCurrentIndex(4))
         self.home_page.import_transactions_but.clicked.connect(lambda: self.stack.setCurrentIndex(5))
-        self.imp_transaction_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
-        # Does not refresh the other pages! TODO!
-        self.imp_transaction_page.back_btn.clicked.connect(lambda: self.create_data())
-        
         self.home_page.add_transact_but.clicked.connect(lambda: self.stack.setCurrentIndex(6))
-        self.add_transaction_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
-        # Does not refresh the other pages! TODO!
-        self.add_transaction_page.back_btn.clicked.connect(lambda: self.create_data())
 
     def create_data(self):
+        self.df = create_df_from_db()
         all_positions = find_all_positions(self.df)
         today = find_today()
         tomorrow = find_tommorow()
@@ -107,7 +158,7 @@ class main_window(QMainWindow):
         self.taken_profits = calc_profit_total(self.df, all_positions)
 
         self.insights = self.insights.round(2)
-        self.insights.sort_values(by=["Current Value"])
+        self.insights = self.insights.sort_values(by=["Current Value"])
         self.insights["Profit_new_format"] = [str(self.insights["Profit"][i]) + " (" + 
                                     str(self.insights["Procentual profit"][i]) + " %)" 
                                     for i in range(len(self.insights))]
@@ -117,6 +168,27 @@ class main_window(QMainWindow):
 
         if len(self.df) > 0:
             self.create_plots()
+
+        # start_date = find_start_date_port(df)
+        # num_dates = find_num_dates(today, start_date)
+        # all_dates = find_all_dates(num_dates, start_date)
+        # ticker_currency = give_ticker_eur_usd()
+        # eurusd_data = find_all_eur_usd(ticker_currency, num_dates, start_date)
+        # all_values_all_stocks, original_input = portfolio_input_and_value(df, all_positons, num_dates, all_dates, eurusd_data, start_date)
+        # averages = avg_array_axis0(all_values_all_stocks)
+        # averages_initial = avg_array_axis0(original_input)
+        
+        # plot_value_vs_initial(averages, averages_initial, "Value vs invested capital")
+        # performance = calc_relative_performance_spec_start(averages, averages_initial, 'All')
+        # plot_portfolio_perf(performance)
+    
+        # for etf, name in etfs.items():
+        #     data_if_etf = np.array(all_input_to_etf(df, etf, all_dates, start_date, today))
+        #     only_input_data = all_input_to_etf_nochange(df, all_dates)
+        #     performance_etf = calc_relative_performance_spec_start(data_if_etf, only_input_data, 'All')
+        #     plot_portfolio_etf(performance_etf, etf_name= name)
+        #     compare_perf_to_etf(performance, performance_etf, name)
+        
         self.create_dividend_data()
         self.create_overview_dict()
 

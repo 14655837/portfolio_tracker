@@ -59,6 +59,9 @@ def all_input_to_etf(df, etf_name: str, all_dates: list, start_date, today) -> l
 
 def all_input_to_etf_nochange(df, all_dates: list) -> np.array:
     """"""
+    if not ("Datum" and "Waarde" in df.columns):
+        return np.array([])
+    
     tracker = [0]
     transaction_dates = df["Datum"].dt.strftime("%d-%m-%Y").tolist()
 

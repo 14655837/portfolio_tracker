@@ -24,6 +24,7 @@ logging.disable(logging.CRITICAL)
 class add_transaction(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.change = False # Var to keep track if anything changed
         self.transaction_layout = QVBoxLayout()
         self.back_btn = QPushButton("<- Back to Home")
         self.transaction_layout.addWidget(self.back_btn)
@@ -98,6 +99,7 @@ class add_transaction(QWidget):
 
     def retrieve_data(self):
         stock_name = self.user_stock_name.text()
+        stock_name = stock_name.upper()
 
         transaction_date =  self.user_transaction_date.date()
         transaction_date = transaction_date.toPython().strftime("%d-%m-%Y")
@@ -190,6 +192,7 @@ class add_transaction(QWidget):
                 check_and_print(self.transaction_dict)
                 self.mistake_label.setText("Transaction Uploaded")
                 self.mistake_label.setStyleSheet("color: green;")
+                self.change = True
                 # Go back to homepage?
             else:
                 print("Something went wrong :(")

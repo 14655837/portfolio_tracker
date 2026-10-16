@@ -19,6 +19,7 @@ from portfolio_tracker.database.database import get_connection, initialize_datab
 class import_transactions_page(QWidget):
     def __init__(self, parent = None):
         super().__init__(parent)
+        self.change = False # Var to keep track if anything is imported
         self.import_t_page = QVBoxLayout()
         self.back_btn = QPushButton("<- Back to Home")
         self.import_t_page.addWidget(self.back_btn)
@@ -59,6 +60,7 @@ class import_transactions_page(QWidget):
             if check_load:
                 self.file_lable.setText("file uploaded")
                 self.file_lable.setStyleSheet("color: green;")
+                self.change = True
             else:
                 self.file_lable.setText("The file does not contain the correct columns!")
                 self.file_lable.setStyleSheet("color: red;")

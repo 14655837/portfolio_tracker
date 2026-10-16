@@ -119,7 +119,7 @@ if __name__ == "__main__":
     print("_________________________")
     # df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
     # print(df.head())
-    initialize_database()
+    #initialize_database()
     
     # df = create_df_from_db()
     # print(df)
@@ -134,4 +134,6 @@ if __name__ == "__main__":
     connection = get_connection()
     connection.execute("DROP TABLE IF EXISTS transactions")
     connection.execute("DROP TABLE IF EXISTS securities")
+    connection.commit()
     connection.close()
+    print('Finished')

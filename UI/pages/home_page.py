@@ -88,6 +88,11 @@ class TableModelDF(QAbstractTableModel):
                 return str(self._data.index[section])
         return None
 
+    def set_data(self, data):
+        self.beginResetModel()
+        self._data = data
+        self.endResetModel()
+
 class TableModelLists(QAbstractTableModel):
     def __init__(self, data):
         super().__init__()
@@ -123,6 +128,11 @@ class TableModelLists(QAbstractTableModel):
                 return ["Performance", "EUR"][section]
 
         return None
+
+    def set_data(self, data):
+        self.beginResetModel()
+        self._data = data
+        self.endResetModel()
 
 class Table_stock_list(QTableView):
     def resizeEvent(self, event):
@@ -272,4 +282,7 @@ class home_page(QWidget):
             }
         """)
         self.main_layout.addWidget(menu_bar)
+
+    def refresh(self):
+        pass
         
