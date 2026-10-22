@@ -15,6 +15,7 @@ def find_num_stock_pos(df: pd.core.frame.DataFrame, stock_name: str) -> int:
     """Finds the current number of stocks for a position in the portofolio"""
     if "Product" and "Aantal" not in list(df.columns):
         return 0
+    
     df_stock = df[df['Product'] == stock_name]
     return sum([num for num in df_stock['Aantal'].values])
 
@@ -70,19 +71,33 @@ def find_all_positions(df) -> list:
         
     return all_positions
 
+def give_ticker_pos(pos: str):
+    """Returns the y finance ticker for a position"""
+    ticker = yf.Ticker(pos)
+    try:
+        not ticker.history("1d").empty
+    except ValueError:
+        ticker = None
+
+    return ticker
+
+def give_ticker_dict_positions(all_positions: list):
+    """Returns for all the positions in the input list the yf Ticker in a dict."""
+    return {pos: give_ticker_pos(pos) for pos in all_positions}
+
 if __name__ == '__main__':
     print("Running positions.py")
     print("______________________")
 
     #use other files to create the data needed to test
     df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
-    print(df[['Product', 'Aantal']])
     all_positions = find_all_positions(df)
-    today = find_today()
-    tomorrow = find_tommorow()
-    ticker_uds_eur = give_ticker_eur_usd()
-    usd_eur = decide_usd_eur(ticker_uds_eur)
+    print(give_ticker_dict_positions(all_positions))
+    # today = find_today()
+    # tomorrow = find_tommorow()
+    # ticker_uds_eur = give_ticker_eur_usd()
+    # usd_eur = decide_usd_eur(ticker_uds_eur)
 
-    #test
-    pos_dict = calc_cur_pos_sizes(df, all_positions, start_date = today, end_date = tomorrow, usd_to_eur = usd_eur)
-    pos_dict_sorted = sort_positions_dict(pos_dict)
+    # #test
+    # pos_dict = calc_cur_pos_sizes(df, all_positions, start_date = today, end_date = tomorrow, usd_to_eur = usd_eur)
+    # pos_dict_sorted = sort_positions_dict(pos_dict)

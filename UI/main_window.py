@@ -17,11 +17,12 @@ from portfolio_tracker.portfolio_files.get_portfolio import create_df_from_db, c
 from portfolio_tracker.portfolio_files.profits_per_pos import make_dict_index_tran_per_pos, average_order_price
 from portfolio_tracker.portfolio_files.time_functions import find_num_dates, find_all_dates, find_start_date_port, find_today, find_tommorow
 from portfolio_tracker.portfolio_files.currency import find_all_eur_usd, give_ticker_eur_usd, decide_usd_eur
-from portfolio_tracker.portfolio_files.positions import find_all_positions, give_sorted_pos_dict
-from portfolio_tracker.portfolio_files.dividend import dividends_all_positions, calc_total_div
+from portfolio_tracker.portfolio_files.positions import find_all_positions, give_sorted_pos_dict, give_ticker_dict_positions
+from portfolio_tracker.portfolio_files.dividend import dividends_all_positions, calc_total_div, dividends_coming
 from portfolio_tracker.portfolio_files.taken_profits import calc_profit_total, calc_tranasaction_costs
 from portfolio_tracker.portfolio_files.performance_visualization import create_all_performance_plots
 from portfolio_tracker.portfolio_files.pie_visualization import create_all_pie_plots
+from portfolio_tracker.portfolio_files.treemap import create_treemap
 
 from portfolio_tracker.database.database import get_connection, initialize_database
 
@@ -65,7 +66,7 @@ class main_window(QMainWindow):
         self.performance_fig_page = perf_fig_page()
         self.treemap_page = treemap_page()
         self.add_transaction_page = add_transaction()
-        self.dividend_page = dividend_page(self.dividend_data)
+        self.dividend_page = dividend_page(self.dividend_data, self.upcoming_div)
         self.imp_transaction_page = import_transactions_page()
 
         self.stack.addWidget(self.home_page) # index 0
@@ -82,17 +83,17 @@ class main_window(QMainWindow):
         self.dividend_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
         self.treemap_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
 
-        self.imp_transaction_page.back_btn.clicked.connect(
-            lambda: self.go_home_and_reload(self.imp_transaction_page.change)
-        )
-        self.add_transaction_page.back_btn.clicked.connect(
+        self.imp_transaction_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
+        self.add_transaction_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
+
+        self.home_page.refresh_btn.clicked.connect(
                     lambda: self.go_home_and_reload(self.add_transaction_page.change)
             )
         # pages that are rebuilt on reload: attribute name -> (stack index, how to build it)
         self._page_specs = {
             "pie_page":             (1, lambda: pie_page()),
             "performance_fig_page": (2, lambda: perf_fig_page()),
-            "dividend_page":        (3, lambda: dividend_page(self.dividend_data)),
+            "dividend_page":        (3, lambda: dividend_page(self.dividend_data, self.upcoming_div)),
             "treemap_page":         (4, lambda: treemap_page()),
         }
 
@@ -110,7 +111,7 @@ class main_window(QMainWindow):
         self.performance_fig_page = self.replace_page(self.performance_fig_page,
                                                        perf_fig_page(), 2)
         self.dividend_page = self.replace_page(self.dividend_page, dividend_page(
-            self.dividend_data), 3)
+            self.dividend_data, self.upcoming_div), 3)
         self.treemap_page = self.replace_page(self.treemap_page, treemap_page(), 4)
 
     def replace_page(self, old_page, new_page, index):
@@ -140,6 +141,7 @@ class main_window(QMainWindow):
     def create_data(self):
         self.df = create_df_from_db()
         all_positions = find_all_positions(self.df)
+        self.tickers_dict = give_ticker_dict_positions(all_positions)
         today = find_today()
         tomorrow = find_tommorow()
         ticker_uds_eur = give_ticker_eur_usd()
@@ -163,6 +165,7 @@ class main_window(QMainWindow):
                                     str(self.insights["Procentual profit"][i]) + " %)" 
                                     for i in range(len(self.insights))]
         
+        self.old_insights = self.insights.copy()
         self.insights = self.insights.drop(columns = ["Profit", "Procentual profit"])
         self.insights = self.insights.rename(columns = {"Profit_new_format": "Profit"})
 
@@ -189,12 +192,13 @@ class main_window(QMainWindow):
         #     plot_portfolio_etf(performance_etf, etf_name= name)
         #     compare_perf_to_etf(performance, performance_etf, name)
         
-        self.create_dividend_data()
+        self.create_dividend_data(today)
         self.create_overview_dict()
 
-    def create_dividend_data(self):
+    def create_dividend_data(self, today):
         self.dividend_data = dividends_all_positions(self.df)
         self.total_dividends = calc_total_div(self.dividend_data)
+        self.upcoming_div = dividends_coming(self.tickers_dict, today)
 
     def create_overview_dict(self):
         costs = calc_tranasaction_costs(self.df)
@@ -208,6 +212,7 @@ class main_window(QMainWindow):
     def create_plots(self):
         create_all_pie_plots(self.sorted_pos_dict)
         create_all_performance_plots(self.df)
+        create_treemap(self.old_insights)
 
 def run_app(transactions_file_path):
     app = QApplication(sys.argv)

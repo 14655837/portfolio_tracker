@@ -6,10 +6,12 @@ NEXT JOB:
 
 Add the handling of stock splits in it! Can be done with Ticker.info!
 
-NEXT JOB: 
+MAYBE:
 Put the menu (that is on the main_page) in all pages. Probably by putting the code in
 	main_window.py and then importing it to the other pages!
 		Maybe move the import transaction and add transaction to a different place!
+
+Soon:
 
 Make the plots working inside the application! (so it can reload)
 
@@ -22,7 +24,13 @@ Add new pie_plots:
 ANd check how hardcodes the pie plots are with ETFS and crypto like things
 	The if None: make ETF -> use the function for type to make it either ETF or Crypto!
 		This is only still the case with Country
+fd.funds_data.sector_weightings to retrieve the sector of ETFs
+	Probably use that in the follow up function with if dict[sector][pos] == ETF: fd.funds_data.sector_weightings
+		OID
 	
+Maybe make a resfresh button instead of refreshing when going back to home page.
+	Done, but still make it so it shows refresh!
+'
 Improve and make new tests!
 
 Page where data can be removed
@@ -32,13 +40,19 @@ Handling of creation of empty plots
 Consider:
 In if_etf, I remove the total sell of the invested capital, but should I do that? And do I also do that with stocks. I should probably remove the corresponding invested capital. So removing: Amount / (1 + profit percentage (e.g. 40) / 100)
 
+Maybe automatic refresh every day 15:40?
+
 Wat is nodig voor MPV?
 
 Oke layout
 Make it workable for forend (add transactions file and manual) /
+Also create th possibility to sell positions and delete the whole portfolio and to delete or undo a transaction.
 Handle stock splits
 Some sort of cache that you don't have to reuplode every time!
-Make it that the vizualisations work without a download upfront
+Make it that the vizualisations work without a download upfront /
+Make the application a application (so it can be started without going into python
+Fix the empty plot
+Fix the performance of if ETF
 
 
 Maybe Later

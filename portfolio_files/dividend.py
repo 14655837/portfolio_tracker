@@ -3,10 +3,12 @@ import pandas as pd
 import yfinance as yf
 import matplotlib.pyplot as plt
 from pathlib import Path
+from datetime import datetime
 
 from .time_functions import find_today
 from .get_portfolio import create_df
 from .currency import eur_usd_on_dates, give_ticker_eur_usd
+from .positions import find_all_positions, give_ticker_dict_positions
 
 PROJECT_DIR = str(Path(__file__).resolve().parent.parent)
 #TODO: Somewhere is a mistake in the calculation of dividends, Try to fix it
@@ -189,8 +191,39 @@ def div_per_year_plot(yearly_div: dict) -> None:
                 dpi=300, bbox_inches='tight')
     plt.close()
 
-def dividends_coming():
-    pass
+def retrieve_div_date(ticker):
+    """
+    """
+    if type(ticker) != yf.ticker.Ticker:
+        return None
+    
+    try:
+        ex_div = ticker.info.get("exDividendDate")
+    except Exception:
+        return None
+
+    if not ex_div:
+        return None
+
+    return ex_div
+
+def dividends_coming(ticker_dict: dict, today) -> dict[list[tuple[str, float]]]:
+    """ Find and return all the announced upcoming dividends
+    """
+    upcoming_div_dict = dict()
+    today = datetime.strptime(today, "%Y-%m-%d").date()
+
+    for pos, ticker in ticker_dict.items():
+        ex_div = retrieve_div_date(ticker)
+
+        if ex_div:
+            ex_div = datetime.fromtimestamp(ex_div).date()
+            if ex_div > today:
+                dividend_rate = ticker.info.get("dividendRate")
+                upcoming_div_dict[ex_div] = upcoming_div_dict.get(ex_div, []) + [
+                    (pos, dividend_rate)]
+
+    return dict(sorted(upcoming_div_dict.items()))
 
 if __name__ == "__main__":
     print("Running dividend.py")
@@ -203,6 +236,10 @@ if __name__ == "__main__":
     div_per_year_plot(div_per_year)
     sum_of_dividends = calc_total_div(dividends)
 
+    all_positions = find_all_positions(transaction_data)
+    ticker_dict = give_ticker_dict_positions(all_positions)
+
+    print(dividends_coming(ticker_dict))
+
     import doctest
     doctest.testmod(verbose=True)
-

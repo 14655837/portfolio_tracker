@@ -190,6 +190,9 @@ class home_page(QWidget):
         self.main_layout.addLayout(self.layout2)
 
         self.create_position_overview()
+
+        self.refresh_btn = QPushButton("Resfresh positions")
+        self.main_layout.addWidget(self.refresh_btn)
         self.setLayout(self.main_layout)
 
     def create_title(self, title_name):

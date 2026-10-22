@@ -18,14 +18,79 @@ from portfolio_tracker.UI.pages.pie_page import ImageLabel
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
+class TableModelDF(QAbstractTableModel):
+    def __init__(self, data):
+        super().__init__()
+        self._data = data
+
+    def data(self, index, role):
+        if role == Qt.DisplayRole:
+            value = self._data.iloc[index.row(), index.column()]
+            return str(value)
+        else:
+            return None
+
+    def rowCount(self, index):
+        return len(self._data)
+
+    def columnCount(self, index):
+        return len(self._data.columns)
+
+    def headerData(self, section, orientation, role):
+        if role == Qt.ItemDataRole.DisplayRole:
+            if orientation == Qt.Orientation.Horizontal:
+                return str(self._data.columns[section])
+            else:
+                return str(self._data.index[section])
+        return None
+
+    def set_data(self, data):
+        self.beginResetModel()
+        self._data = data
+        self.endResetModel()
+
+class Table_upcoming_div(QTableView):
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        total_width = self.window().width()
+        self.setColumnWidth(0, int(0.33 * total_width))
+        self.setColumnWidth(1, 0.33 * int(total_width))
+        self.setColumnWidth(2, 0.33 * int(total_width))
+
 class dividend_page(QWidget):
-    def __init__(self, dividend_info, parent=None):
+    def __init__(self, dividend_info, upcoming_div, parent=None):
         super().__init__(parent)
+        self.table_style = ("""
+            QTableView {
+                background-color: #1e1e2e;
+                alternate-background-color: #2a2a3c;
+                color: #cdd6f4;
+                gridline-color: #45475a;
+                font-size: 13px;
+                font-family: "Segoe UI";
+                selection-background-color: #89b4fa;
+                selection-color: #1e1e2e;
+                border: 1px solid #45475a;
+            }
+            QHeaderView::section {
+                background-color: #313244;
+                color: #cdd6f4;
+                padding: 6px;
+                border: none;
+                font-weight: bold;
+            }
+            QTableView::item {
+                padding: 4px;
+            }
+        """)
+
         self.page_layout = QVBoxLayout()
         self.back_btn = QPushButton("<- Back to Home")
         self.page_layout.addWidget(self.back_btn)
         self.div_per_year = dividends_per_year(dividend_info)
+        div_per_year_plot(self.div_per_year)
         self.add_div_figure("div_per_year.png")
+        self.add_upcoming_div(upcoming_div)
 
         self.setLayout(self.page_layout)
 
@@ -34,6 +99,20 @@ class dividend_page(QWidget):
 
     def div_per_position(self):
         pass
+
+    def add_upcoming_div(self, upcoming_div_data):
+        self.table = Table_upcoming_div()
+        stocks = list(value[0][0] for value in upcoming_div_data.values())
+        amount = list(value[0][1] for value in upcoming_div_data.values())
+        df_upcoming_div = pd.DataFrame({"Date": list(upcoming_div_data.keys()),
+                                       "Stock": stocks,
+                                       "Amount": amount})
+        self.model = TableModelDF(df_upcoming_div)
+        self.table.setModel(self.model)
+        self.table.setStyleSheet(self.table_style)
+        self.table.setAlternatingRowColors(True)
+        self.table.verticalHeader().setVisible(False)
+        self.page_layout.addWidget(self.table)
 
     def add_div_figure(self, file_name: str):
         self.image_label = ImageLabel()

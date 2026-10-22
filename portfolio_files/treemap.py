@@ -5,12 +5,23 @@ import plotly.express as px
 from pathlib import Path
 
 from .get_portfolio import create_df
-from .profits_per_pos import give_insights, make_dict_index_tran_per_pos, average_order_price
+from .profits_per_pos import make_dict_index_tran_per_pos, average_order_price
 from .time_functions import find_today, find_tommorow
 from .currency import give_ticker_eur_usd, decide_usd_eur
 from .positions import find_all_positions, give_sorted_pos_dict
 
 PROJECT_DIR = str(Path(__file__).resolve().parent.parent)
+
+def give_insights(pos_dict_sorted: dict, total_buy_price: dict):
+    """Gives a dict with all the positions and its profit in percentages"""
+    df = pd.DataFrame()
+    df['Positions'] = list(pos_dict_sorted.keys())
+    df['Profit'] = [pos_dict_sorted[pos] - total_buy_price[pos] for pos in df['Positions']]
+    df['Procentual profit'] = [df['Profit'][df['Positions'] == pos].item() / 
+                total_buy_price[pos] if total_buy_price[pos] > 0 else 0 
+                for pos in df['Positions']]
+    df['Procentual profit'] = df['Procentual profit'] * 100
+    return df
 
 def create_data(df_file: str) -> pd.DataFrame:
         df = create_df(df_file)
@@ -57,7 +68,6 @@ def create_treemap(insights: pd.DataFrame):
                     )
     #For interaction use:  hover_data={'Total Lines': True, 'Cloned Lines': True, 'Cloned % (Color)': ':.2f'},
     fig.update_layout(margin = dict(t=50, l=25, r=25, b=25))
-    fig.show()
     fig.write_image(PROJECT_DIR + '/figures/treemap/treemap.png')
 
 if __name__ == "__main__":
