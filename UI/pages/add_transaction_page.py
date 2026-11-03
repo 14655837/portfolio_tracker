@@ -2,7 +2,8 @@ from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout,
     QPushButton, QLabel, QHBoxLayout,
     QApplication, QTableView, QStackedWidget,
-    QTableView, QLineEdit, QDateEdit
+    QTableView, QLineEdit, QDateEdit,
+    QComboBox
 )
 from PySide6.QtCore import QSize, Qt, QAbstractTableModel, QDate
 from portfolio_tracker.UI.layout_color import Color
@@ -44,17 +45,19 @@ class add_transaction(QWidget):
             
         """)
 
+        self.get_buy_or_sell(style_sheet)
         self.get_stock_name(style_sheet)
         self.get_date()
         self.get_transaction_value(style_sheet)
         self.get_number_of_stocks(style_sheet)
         self.get_transaction_cost(style_sheet)
 
-        self.add_label_and_inteaction(self.user_stock_name, "Stock Name:")
-        self.add_label_and_inteaction(self.user_transaction_date, "Date of transaction:")
-        self.add_label_and_inteaction(self.transaction_value, "Value of transaction")
-        self.add_label_and_inteaction(self.number_of_stocks, "Number of item bought:")
-        self.add_label_and_inteaction(self.transaction_cost, "Transaction costs:")
+        self.add_label_and_interaction(self.buy_or_sell, "Buy or Sell:")
+        self.add_label_and_interaction(self.user_stock_name, "Stock Name:")
+        self.add_label_and_interaction(self.user_transaction_date, "Date of transaction:")
+        self.add_label_and_interaction(self.transaction_value, "Value of transaction")
+        self.add_label_and_interaction(self.number_of_stocks, "Number of items:")
+        self.add_label_and_interaction(self.transaction_cost, "Transaction costs:")
 
         self.mistake_label = QLabel("")
         self.mistake_label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
@@ -62,6 +65,40 @@ class add_transaction(QWidget):
         self.input_button = QPushButton("Add Transaction")
         self.transaction_layout.addWidget(self.input_button)
 
+    def get_buy_or_sell(self, style):
+        self.buy_or_sell = QComboBox()
+        self.buy_or_sell.addItems(["Buy", "Sell"])
+        
+        # Needed to align the shown text
+        self.buy_or_sell.setEditable(True)
+        # Prevent writing
+        self.buy_or_sell.lineEdit().setReadOnly(True)
+        self.buy_or_sell.lineEdit().setAlignment(Qt.AlignCenter)
+
+        # Align drop down options
+        for i in range(self.buy_or_sell.count()):
+            self.buy_or_sell.setItemData(i, Qt.AlignCenter, Qt.TextAlignmentRole)
+
+        # Fix hover
+        self.buy_or_sell.setStyleSheet("""
+        QComboBox QAbstractItemView {
+            background: white;
+            color: black;
+            outline: 0;
+        }
+        QComboBox QAbstractItemView::item {
+            background: white;
+            color: black;
+        }
+        QComboBox QAbstractItemView::item:selected {
+            background: white;
+            color: black;
+        }
+        QComboBox QAbstractItemView::item:hover {
+            background: #0e7190;
+        }
+        """)
+    
     def get_stock_name(self, style):
         self.user_stock_name = QLineEdit()
         self.user_stock_name.setStyleSheet(style)
@@ -91,13 +128,15 @@ class add_transaction(QWidget):
         self.transaction_cost.setStyleSheet(style)
         self.transaction_cost.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-    def add_label_and_inteaction(self, interaction, label_name: str):
+    def add_label_and_interaction(self, interaction, label_name: str):
         label = QLabel(label_name)
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.transaction_layout.addWidget(label)
         self.transaction_layout.addWidget(interaction)
 
     def retrieve_data(self):
+        buy_or_sell = self.buy_or_sell.currentText()
+
         stock_name = self.user_stock_name.text()
         stock_name = stock_name.upper()
 
@@ -114,8 +153,13 @@ class add_transaction(QWidget):
         #TODO: Set checks to see if input is false, if False print in red a statement
         check_everything_ok = True
         mistakes = []
-        #check stock_name as format so it can work in the portfolio tracker:
-        # Currently a place holder
+
+        #TODO: add check for buy_or_sell, that it is selected
+        if buy_or_sell not in ["Buy", "Sell"]:
+            print("Wrong format")
+            mistakes.append("Buy or Sell option is not filled in.")
+            check_everything_ok = False
+
         if not is_valid_stock_name(stock_name):
             print("Wrong format")
             mistakes.append("stock name")
@@ -153,51 +197,113 @@ class add_transaction(QWidget):
             self.mistake_label.setText(f"Wrong format in {mistakes}")
             self.mistake_label.setStyleSheet("color: red;")
         else:
-            ticker = yf.Ticker(stock_name)
-            currency_stock = ticker.info.get("currency")
-
-            #retrieve possible ISIN:
-            connection = get_connection()
-            isin_retriev = connection.execute("SELECT isin FROM securities WHERE name = ?",
-                (stock_name,)
-            )
-
-            rows = isin_retriev.fetchall()
-            assert len(rows) == 0 or len(rows) == 1
-
-            if len(rows) == 1:
-                isin = rows[0]
-                connection.close()
+            if buy_or_sell == "Buy":
+                self.execute_buy(stock_name, transaction_date, N_stocks, transaction_value, 
+                    transaction_costs)
             else:
-                query = "SELECT COUNT(isin) FROM securities"
-                num_securities = connection.execute(query).fetchone()[0]
-                isin = str(num_securities + 1)
-                connection.close()
+                self.execute_sell(stock_name, transaction_date, N_stocks, transaction_value, 
+                    transaction_costs)
 
-            #TODO: Finish
-            self.transaction_dict = {"Product": stock_name, "ISIN": isin, 
-                "Datum": transaction_date, "Tijd": "nvt",
-                "Aantal": str(N_stocks), "Waarde EUR": "-" + str(transaction_value), "Lokale valuta": 
-                currency_stock, "Koers_valuta": currency_stock, "Beurs": "nvt", 
-                "Uitvoeringsplaats": "nvt", "AutoFX Kosten": 0.0, 
-                "Transactiekosten en/of kosten van derden EUR": float(transaction_costs) * -1,
-                "Totaal EUR": str(-float(transaction_value) - float(transaction_costs)), "Order ID": 
-                "nvt", "security_id": "nvt", "Koers": str(float(transaction_value) / float(N_stocks)), 
-                "Wisselkoers": None}
+    def execute_buy(self, stock_name, transaction_date, N_stocks, transaction_value, 
+                    transaction_costs):
+        ticker = yf.Ticker(stock_name)
+        currency_stock = ticker.info.get("currency")
 
-            initialize_database()
-            check_load = load_single_transaction_to_db(self.transaction_dict)
-            if check_load:
-                print("Loading worked")
-                check_and_print(self.transaction_dict)
-                self.mistake_label.setText("Transaction Uploaded")
-                self.mistake_label.setStyleSheet("color: green;")
-                self.change = True
-                # Go back to homepage?
-            else:
-                print("Something went wrong :(")
-                self.mistake_label.setText("Something went wrong :(")
-                self.mistake_label.setStyleSheet("color: red;")
+        #retrieve possible ISIN:
+        connection = get_connection()
+        isin_retriev = connection.execute("SELECT isin FROM securities WHERE name = ?",
+            (stock_name,)
+        )
+
+        rows = isin_retriev.fetchone()
+        assert len(rows) == 0 or len(rows) == 1
+
+        if len(rows) == 1:
+            isin = rows[0]
+            connection.close()
+        else:
+            query = "SELECT COUNT(isin) FROM securities"
+            num_securities = connection.execute(query).fetchone()[0]
+            isin = str(num_securities + 1)
+            connection.close()
+
+        #TODO: Finish
+        self.transaction_dict = {"Product": stock_name, "ISIN": isin, 
+            "Datum": transaction_date, "Tijd": "nvt",
+            "Aantal": str(N_stocks), "Waarde EUR": "-" + str(transaction_value), "Lokale valuta": 
+            currency_stock, "Koers_valuta": currency_stock, "Beurs": "nvt", 
+            "Uitvoeringsplaats": "nvt", "AutoFX Kosten": 0.0, 
+            "Transactiekosten en/of kosten van derden EUR": float(transaction_costs) * -1,
+            "Totaal EUR": str(-float(transaction_value) - float(transaction_costs)), "Order ID": 
+            "nvt", "security_id": "nvt", "Koers": str(float(transaction_value) / float(N_stocks)), 
+            "Wisselkoers": None}
+
+        initialize_database()
+        check_load = load_single_transaction_to_db(self.transaction_dict)
+        if check_load:
+            print("Loading worked")
+            check_and_print(self.transaction_dict)
+            self.mistake_label.setText("Transaction Uploaded")
+            self.mistake_label.setStyleSheet("color: green;")
+            self.change = True
+            # Go back to homepage?
+        else:
+            print("Something went wrong :(")
+            self.mistake_label.setText("Something went wrong :(")
+            self.mistake_label.setStyleSheet("color: red;")
+
+    def execute_sell(self, stock_name, transaction_date, N_stocks, transaction_value, 
+                    transaction_costs):
+        ticker = yf.Ticker(stock_name)
+        currency_stock = ticker.info.get("currency")
+
+        #retrieve possible ISIN:
+        connection = get_connection()
+        isin_retriev = connection.execute("SELECT isin FROM securities WHERE name = ?",
+            (stock_name,)
+        )
+
+        rows = isin_retriev.fetchone()
+        assert len(rows) == 0 or len(rows) == 1
+
+        if len(rows) != 1:
+            self.mistake_label.setText("Position not in your portfolio, so can't be sold")
+            self.mistake_label.setStyleSheet("color: red;")
+            print("Position not in your portfolio, so can't be sold")
+            connection.close()
+
+        isin = rows[0]
+        connection.close()
+
+        # TODO: Add check for num
+
+
+        print(f"isin = {isin} \nstock_name = {stock_name} \nKoers_valuta = {currency_stock}")
+
+        #TODO: check if the transaction dict is correct with minus and plus
+        self.transaction_dict = {"Product": stock_name, "ISIN": isin, 
+                    "Datum": transaction_date, "Tijd": "nvt",
+                    "Aantal": "-" + str(N_stocks), "Waarde EUR": str(transaction_value), "Lokale valuta": 
+                    currency_stock, "Koers_valuta": currency_stock, "Beurs": "nvt", 
+                    "Uitvoeringsplaats": "nvt", "AutoFX Kosten": 0.0, 
+                    "Transactiekosten en/of kosten van derden EUR": float(transaction_costs) * -1,
+                    "Totaal EUR": str(float(transaction_value) - float(transaction_costs)), "Order ID": 
+                    "nvt", "security_id": "nvt", "Koers": str(float(transaction_value) / float(N_stocks)), 
+                    "Wisselkoers": None}
+        
+        initialize_database()
+        check_load = load_single_transaction_to_db(self.transaction_dict)
+        if check_load:
+            print("Loading worked")
+            check_and_print(self.transaction_dict)
+            self.mistake_label.setText("Transaction Uploaded")
+            self.mistake_label.setStyleSheet("color: green;")
+            self.change = True
+            # Go back to homepage?
+        else:
+            print("Something went wrong :(")
+            self.mistake_label.setText("Something went wrong :(")
+            self.mistake_label.setStyleSheet("color: red;")
 
 def is_number(input: str) -> bool:
     """Check if the number in the string is in actuality a 
