@@ -2,7 +2,7 @@ from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout,
     QPushButton, QLabel, QHBoxLayout,
     QApplication, QTableView, QStackedWidget,
-    QTableView
+    QTableView, QHeaderView, QTableWidget
 )
 from PySide6.QtCore import QSize, Qt, QAbstractTableModel
 from portfolio_tracker.UI.layout_color import Color
@@ -104,6 +104,7 @@ class TableModelLists(QAbstractTableModel):
                 return str(self._data[index.row()][1])
             else:
                 return self._data[index.row()][index.column()]
+            
         if role == Qt.ItemDataRole.ForegroundRole:
             if index.column() == 1:
                 raw_value = self._data[index.row()][1]
@@ -139,8 +140,22 @@ class Table_stock_list(QTableView):
         super().resizeEvent(event)
         total_width = self.window().width()
         self.setColumnWidth(0, int(0.5 * total_width))
-        self.setColumnWidth(1, 0.25 * int(total_width))
-        self.setColumnWidth(2, 0.25 * int(total_width))
+        self.setColumnWidth(1, 0.2 * int(total_width))
+        self.setColumnWidth(2, 0.2 * int(total_width))
+
+def fit_table_to_contents(table: QTableView) -> None:
+    """Make a QTableView exactly as tall as its contents (no inner scrolling)."""
+    table.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    table.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+    table.resizeRowsToContents()
+
+    height = (
+        table.horizontalHeader().height()
+        + table.verticalHeader().length()
+        + 2 * table.frameWidth()
+    )
+    table.setFixedHeight(height)
 
 class Table_performance(QTableView):
     def resizeEvent(self, event):
@@ -214,6 +229,7 @@ class home_page(QWidget):
 
         dict_table.setModel(dict_model)
         dict_table.setStyleSheet(self.table_style)
+        fit_table_to_contents(dict_table)
         self.layout2.addWidget(dict_table)
 
     def create_position_overview(self):
@@ -224,6 +240,7 @@ class home_page(QWidget):
 
         self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setVisible(False)
+        fit_table_to_contents(self.table)
         self.main_layout.addWidget(self.table)
 
     def add_figures(self):
@@ -247,10 +264,10 @@ class home_page(QWidget):
 
     def buttons_more_plots_pages(self):
         self.more_pie_but = QPushButton("Pie plots")
-        self.more_perf_but = QPushButton("Performance plots")
+        self.more_perf_but = QPushButton("Performance")
         self.treemap_but = QPushButton("Treemap")
-        self.dividend_but = QPushButton("Dividend Page")
-        self.import_transactions_but = QPushButton("Import transactions")
+        self.dividend_but = QPushButton("Dividend")
+        self.import_transactions_but = QPushButton("Import")
         self.add_transact_but = QPushButton("Add transaction")
         menu_bar = QWidget()
         menu_bar.setFixedHeight(60)
@@ -285,7 +302,4 @@ class home_page(QWidget):
             }
         """)
         self.main_layout.addWidget(menu_bar)
-
-    def refresh(self):
-        pass
         

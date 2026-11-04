@@ -1,7 +1,8 @@
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout,
     QPushButton, QLabel, QHBoxLayout,
-    QApplication, QTableView, QStackedWidget
+    QApplication, QTableView, QStackedWidget,
+    QScrollArea, QFrame
 )
 from PySide6.QtCore import QSize, Qt, QAbstractTableModel
 from portfolio_tracker.UI.layout_color import Color
@@ -19,7 +20,7 @@ from portfolio_tracker.portfolio_files.time_functions import find_num_dates, fin
 from portfolio_tracker.portfolio_files.currency import find_all_eur_usd, give_ticker_eur_usd, decide_usd_eur
 from portfolio_tracker.portfolio_files.positions import find_all_positions, give_sorted_pos_dict, give_ticker_dict_positions
 from portfolio_tracker.portfolio_files.dividend import dividends_all_positions, calc_total_div, dividends_coming
-from portfolio_tracker.portfolio_files.taken_profits import calc_profit_total, calc_tranasaction_costs
+from portfolio_tracker.portfolio_files.taken_profits import calc_profits_pos_dict, calc_profit_total, calc_tranasaction_costs
 from portfolio_tracker.portfolio_files.performance_visualization import create_all_performance_plots
 from portfolio_tracker.portfolio_files.pie_visualization import create_all_pie_plots
 from portfolio_tracker.portfolio_files.treemap import create_treemap
@@ -47,12 +48,45 @@ def give_insights(pos_dict_sorted: dict, total_buy_price: dict):
     df['Procentual profit'] = df['Procentual profit'] * 100
     return df
 
+def make_scrollable(page: QWidget) -> QScrollArea:
+    """Wrap a page widget in a vertical scroll area."""
+    scroll = QScrollArea()
+    scroll.setWidgetResizable(True)
+    scroll.setFrameShape(QFrame.NoFrame)
+    scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    scroll.setWidget(page)
+
+    bar_width = 14
+    scroll.verticalScrollBar().setStyleSheet(f"""
+        QScrollBar:vertical {{
+            width: {bar_width}px;
+            background: #f0f0f0;
+            margin: 0px;
+        }}
+        QScrollBar::handle:vertical {{
+            background: #666666;
+            min-height: 30px;
+            border-radius: {bar_width // 2 - 2}px;
+            margin: 2px;
+        }}
+        QScrollBar::handle:vertical:hover {{
+            background: #888888;
+        }}
+        QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
+            height: 0px;
+        }}
+        QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{
+            background: none;
+        }}
+    """)
+    
+    return scroll
+
 class main_window(QMainWindow):
     def __init__(self, transactions_file_path):
         super().__init__()
         self.setWindowTitle("Portfolio Tracker")
 
-        #connection = get_connection()
         initialize_database()
         self.create_data()
 
@@ -69,7 +103,8 @@ class main_window(QMainWindow):
         self.dividend_page = dividend_page(self.dividend_data, self.upcoming_div)
         self.imp_transaction_page = import_transactions_page()
 
-        self.stack.addWidget(self.home_page) # index 0
+        #self.stack.addWidget(self.home_page) # index 0
+        self.stack.addWidget(make_scrollable(self.home_page)) # index 0
         self.stack.addWidget(self.pie_page) # index 1
         self.stack.addWidget(self.performance_fig_page) # index 2
         self.stack.addWidget(self.dividend_page) # index 3
@@ -96,6 +131,7 @@ class main_window(QMainWindow):
             "dividend_page":        (3, lambda: dividend_page(self.dividend_data, self.upcoming_div)),
             "treemap_page":         (4, lambda: treemap_page()),
         }
+
 
     def go_home_and_reload(self, change: bool):
         self.stack.setCurrentIndex(0)
@@ -157,10 +193,11 @@ class main_window(QMainWindow):
         self.insights = self.insights[["Positions", "Current Value", "Profit", "Procentual profit"]]
 
         self.profit_cur_pos = sum([float(profit) for profit in self.insights["Profit"]])
-        self.taken_profits = calc_profit_total(self.df, all_positions)
+        self.profits_df = calc_profits_pos_dict(self.df, all_positions)
+        self.taken_profits = calc_profit_total(self.profits_df)
 
         self.insights = self.insights.round(2)
-        self.insights = self.insights.sort_values(by=["Current Value"])
+        self.insights = self.insights.sort_values(by=["Current Value"], ascending = False)
         self.insights["Profit_new_format"] = [str(self.insights["Profit"][i]) + " (" + 
                                     str(self.insights["Procentual profit"][i]) + " %)" 
                                     for i in range(len(self.insights))]

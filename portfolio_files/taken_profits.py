@@ -14,6 +14,7 @@ def calc_profit_pos(df, pos_name: str) -> float:
     total_value_buy = 0.0
     num_stocks = 0
     taken_profit = 0.0
+    cost_basis_sold = 0.0
 
     for i, _ in df_pos.sort_values(["Datum"]).iterrows():
         num_transaction = df_pos['Aantal'][i]
@@ -28,17 +29,45 @@ def calc_profit_pos(df, pos_name: str) -> float:
 
             # num transactions are a negative values. To substract it with the average order
             # it has to be cobverted to a positive
-            taken_profit += (df_pos['Waarde'][i] - avg_order * (- num_transaction))
+            sold_cost = avg_order * (-num_transaction)
+            taken_profit += (df_pos['Waarde'][i] - sold_cost)
+            cost_basis_sold += sold_cost
             num_stocks += num_transaction
             total_value_buy += avg_order * num_transaction
-    
-    assert(num_stocks >= 0 and total_value_buy >= 0)
-    return taken_profit
 
-def calc_profit_total(df, all_positions) -> float:
-    all_profits = [calc_profit_pos(df, pos) for pos in all_positions]
-    total_profit = sum(all_profits)
-    return total_profit
+    percentual_profit = (
+        taken_profit / cost_basis_sold * 100 if cost_basis_sold > 0 else 0.0
+    )
+    assert(num_stocks >= 0 and total_value_buy >= 0)
+    return taken_profit, percentual_profit
+
+def calc_profits_pos_dict(df, all_positions) -> pd.DataFrame:
+    #All the info per position has to be on the same index
+    positions = []
+    profits = []
+    partially_sold_bools = []
+    profit_percentage = []
+
+    for pos in all_positions:
+        aantal_column = df["Aantal"][df["Product"] == pos]
+        if not any(aantal_column < 0):
+            continue
+        positions.append(pos)
+
+        profit, perc_profit = calc_profit_pos(df, pos)
+        profits.append(profit)
+        profit_percentage.append(perc_profit)
+
+        partially_sold_bools.append(sum(aantal_column) != 0)
+
+    return pd.DataFrame({"Position": positions,
+                        "Profits": profits,
+                        "Procentaul Profit": profit_percentage,
+                        "Partially sold bool": partially_sold_bools
+                        })
+
+def calc_profit_total(taken_profit_df: pd.DataFrame) -> float:
+    return sum(taken_profit_df["Profits"])
 
 # Result of calc_profit_total is pretty close:
 #   It gives 794 (at 1-12-2025), where in reality it's 630.67, but that includes the minus 192,95 of Multiplan
@@ -69,6 +98,8 @@ if __name__ == '__main__':
     for pos in all_positions:
         print(pos, calc_profit_pos(transaction_data, pos))
 
-    total_profit = calc_profit_total(transaction_data, all_positions)
+    profit_df = calc_profits_pos_dict(transaction_data, all_positions)
+    print(profit_df)
+    total_profit = calc_profit_total(profit_df)
     print(f"total taken profit/lose of my portfolio = {total_profit}")
     print(f"total taken profit/lose of my portfolio minus multiplan = {total_profit - 192.81}")
