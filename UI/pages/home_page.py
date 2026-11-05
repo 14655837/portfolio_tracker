@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout,
     QPushButton, QLabel, QHBoxLayout,
-    QApplication, QTableView, QStackedWidget,
+    QApplication, QStackedWidget,
     QTableView, QHeaderView, QTableWidget
 )
 from PySide6.QtCore import QSize, Qt, QAbstractTableModel
@@ -13,6 +13,8 @@ from pathlib import Path
 import pandas as pd
 import sys
 import os
+
+from portfolio_tracker.UI.help_functions.tables import TableModelDF, TableModelDF_profits, TableModelLists, Table_four_items, Table_two_items_75_25
 
 from portfolio_tracker.portfolio_files.get_portfolio import create_df
 from portfolio_tracker.portfolio_files.profits_per_pos import make_dict_index_tran_per_pos, average_order_price
@@ -50,143 +52,6 @@ def perf_figure(option: str):
     
     return pixmap
 
-class TableModelDF(QAbstractTableModel):
-    def __init__(self, data):
-        super().__init__()
-        self._data = data
-
-    def data(self, index, role):
-        if role == Qt.DisplayRole:
-            value = self._data.iloc[index.row(), index.column()]
-            return str(value)
-        if role == Qt.ItemDataRole.ForegroundRole:
-            column_name = self._data.columns[index.column()]
-            if column_name in ("Profit"):
-                value = self._data.iloc[index.row(), index.column()]
-                profit, _, _ = value.split(" ")
-                profit = float(profit)
-                if profit < 0:
-                    return QColor("red")
-                elif profit > 0:
-                    return QColor("green")
-                else:
-                    return QColor("black")
-        else:
-            return None
-
-    def rowCount(self, index):
-        return len(self._data)
-
-    def columnCount(self, index):
-        return len(self._data.columns)
-
-    def headerData(self, section, orientation, role):
-        if role == Qt.ItemDataRole.DisplayRole:
-            if orientation == Qt.Orientation.Horizontal:
-                return str(self._data.columns[section])
-            else:
-                return str(self._data.index[section])
-        return None
-
-    def set_data(self, data):
-        self.beginResetModel()
-        self._data = data
-        self.endResetModel()
-
-class TableModelDF_profits(QAbstractTableModel):
-    def __init__(self, data):
-        super().__init__()
-        self._data = data
-
-    def data(self, index, role):
-        if role == Qt.DisplayRole:
-            value = self._data.iloc[index.row(), index.column()]
-            return str(value)
-        if role == Qt.ItemDataRole.ForegroundRole:
-            column_name = self._data.columns[index.column()]
-            if column_name in ("Profit", "Profit in %"):
-                value = self._data.iloc[index.row(), index.column()]
-                #profit, _, _ = value.split(" ")
-                profit = float(value)
-                if profit < 0:
-                    return QColor("red")
-                elif profit > 0:
-                    return QColor("green")
-                else:
-                    return QColor("black")
-        else:
-            return None
-
-    def rowCount(self, index):
-        return len(self._data)
-
-    def columnCount(self, index):
-        return len(self._data.columns)
-
-    def headerData(self, section, orientation, role):
-        if role == Qt.ItemDataRole.DisplayRole:
-            if orientation == Qt.Orientation.Horizontal:
-                return str(self._data.columns[section])
-            else:
-                return str(self._data.index[section])
-        return None
-
-    def set_data(self, data):
-        self.beginResetModel()
-        self._data = data
-        self.endResetModel()
-
-class TableModelLists(QAbstractTableModel):
-    def __init__(self, data):
-        super().__init__()
-        self._data = data
-
-    def data(self, index, role):
-        if role == Qt.DisplayRole:
-            if index.column() == 1:
-                return str(self._data[index.row()][1])
-            else:
-                return self._data[index.row()][index.column()]
-            
-        if role == Qt.ItemDataRole.ForegroundRole:
-            if index.column() == 1:
-                raw_value = self._data[index.row()][1]
-                if isinstance(raw_value, (float, int)) or (isinstance(raw_value, str) and raw_value.replace('.', '', 1).lstrip('-').isnumeric()):
-                    value = float(self._data[index.row()][1])
-                    if value < 0:
-                        return QColor("red")
-                    elif value > 0:
-                        return QColor("green")
-                    else:
-                        return QColor("black")
-
-    def rowCount(self, index):
-        return len(self._data)
-
-    def columnCount(self, index):
-        return len(self._data[0])
-
-    def headerData(self, section, orientation, role):
-        if role == Qt.ItemDataRole.DisplayRole:
-            if orientation == Qt.Orientation.Horizontal:
-                return ["Performance", "EUR"][section]
-
-        return None
-
-    def set_data(self, data):
-        self.beginResetModel()
-        self._data = data
-        self.endResetModel()
-
-class Table_four_items(QTableView):
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        total_width = self.window().width()
-        self.setColumnWidth(0, 0.2 * int(total_width))
-        self.setColumnWidth(1, 0.2 * int(total_width))
-        self.setColumnWidth(2, 0.2 * int(total_width))
-        self.setColumnWidth(3, 0.2 * int(total_width))
-
 def fit_table_to_contents(table: QTableView) -> None:
     """Make a QTableView exactly as tall as its contents (no inner scrolling)."""
     table.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
@@ -200,13 +65,6 @@ def fit_table_to_contents(table: QTableView) -> None:
         + 2 * table.frameWidth()
     )
     table.setFixedHeight(height)
-
-class Table_performance(QTableView):
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        total_width = self.window().width()
-        self.setColumnWidth(0, int(0.75 * total_width))
-        self.setColumnWidth(1, 0.25 * int(total_width))
 
 class home_page(QWidget):
     def __init__(self, insight_df, overview: dict, sold_positions: dict, parent=None):
@@ -270,7 +128,7 @@ class home_page(QWidget):
     def create_performance_overview(self, overview):
         overview_list = [[key, round(value, 2)] for key, value in overview.items()]
         
-        dict_table = Table_performance()
+        dict_table = Table_two_items_75_25()
         dict_model = TableModelLists(overview_list)
         dict_table.verticalHeader().setVisible(False)
 

@@ -1,12 +1,10 @@
 TODO List:
 
+Turn it into a complete application
+
 Fix placemants of the different parts of the application
 
 NEXT JOB:
-
-Add num per pos in the overview
-
-Add a page with sold positions and the returns per psoition
 
 Add the handling of stock splits in it! Can be done with Ticker.info!
 
@@ -23,7 +21,6 @@ Do something with a cache so it can run faster!
 
 Improve Dividend page
 	At least:
-		- Add title above the table with upcoming dividends called "Upcoming dividends".
 
 Add new pie_plots:
 	Strategy
@@ -37,7 +34,6 @@ fd.funds_data.sector_weightings to retrieve the sector of ETFs
 Maybe make a resfresh button instead of refreshing when going back to home page.
 	Done, but still make it so it shows refresh!
 '
-Improve and make new tests!
 
 Page where data can be removed
 
