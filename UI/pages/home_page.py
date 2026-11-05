@@ -93,6 +93,49 @@ class TableModelDF(QAbstractTableModel):
         self._data = data
         self.endResetModel()
 
+class TableModelDF_profits(QAbstractTableModel):
+    def __init__(self, data):
+        super().__init__()
+        self._data = data
+
+    def data(self, index, role):
+        if role == Qt.DisplayRole:
+            value = self._data.iloc[index.row(), index.column()]
+            return str(value)
+        if role == Qt.ItemDataRole.ForegroundRole:
+            column_name = self._data.columns[index.column()]
+            if column_name in ("Profit", "Profit in %"):
+                value = self._data.iloc[index.row(), index.column()]
+                #profit, _, _ = value.split(" ")
+                profit = float(value)
+                if profit < 0:
+                    return QColor("red")
+                elif profit > 0:
+                    return QColor("green")
+                else:
+                    return QColor("black")
+        else:
+            return None
+
+    def rowCount(self, index):
+        return len(self._data)
+
+    def columnCount(self, index):
+        return len(self._data.columns)
+
+    def headerData(self, section, orientation, role):
+        if role == Qt.ItemDataRole.DisplayRole:
+            if orientation == Qt.Orientation.Horizontal:
+                return str(self._data.columns[section])
+            else:
+                return str(self._data.index[section])
+        return None
+
+    def set_data(self, data):
+        self.beginResetModel()
+        self._data = data
+        self.endResetModel()
+
 class TableModelLists(QAbstractTableModel):
     def __init__(self, data):
         super().__init__()
@@ -135,13 +178,14 @@ class TableModelLists(QAbstractTableModel):
         self._data = data
         self.endResetModel()
 
-class Table_stock_list(QTableView):
+class Table_four_items(QTableView):
     def resizeEvent(self, event):
         super().resizeEvent(event)
         total_width = self.window().width()
-        self.setColumnWidth(0, int(0.5 * total_width))
+        self.setColumnWidth(0, 0.2 * int(total_width))
         self.setColumnWidth(1, 0.2 * int(total_width))
         self.setColumnWidth(2, 0.2 * int(total_width))
+        self.setColumnWidth(3, 0.2 * int(total_width))
 
 def fit_table_to_contents(table: QTableView) -> None:
     """Make a QTableView exactly as tall as its contents (no inner scrolling)."""
@@ -165,7 +209,7 @@ class Table_performance(QTableView):
         self.setColumnWidth(1, 0.25 * int(total_width))
 
 class home_page(QWidget):
-    def __init__(self, insight_df, overview: dict, parent=None):
+    def __init__(self, insight_df, overview: dict, sold_positions: dict, parent=None):
         super().__init__(parent)
         self.insights = insight_df
         page = QWidget()
@@ -204,16 +248,19 @@ class home_page(QWidget):
         self.create_performance_overview(overview)
         self.main_layout.addLayout(self.layout2)
 
+        self.create_title("Positions", size = 20)
         self.create_position_overview()
+        self.create_title("Sold positions", size = 20)
+        self.create_sold_positions(sold_positions)
 
         self.refresh_btn = QPushButton("Resfresh positions")
         self.main_layout.addWidget(self.refresh_btn)
         self.setLayout(self.main_layout)
 
-    def create_title(self, title_name):
+    def create_title(self, title_name, size: int = 30):
         title = QLabel(title_name)
         font = title.font()
-        font.setPointSize(30)
+        font.setPointSize(size)
         title.setFont(font)
         title.setAlignment(
             Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop
@@ -233,7 +280,7 @@ class home_page(QWidget):
         self.layout2.addWidget(dict_table)
 
     def create_position_overview(self):
-        self.table = Table_stock_list()
+        self.table = Table_four_items()
         self.model = TableModelDF(self.insights)
         self.table.setModel(self.model)
         self.table.setStyleSheet(self.table_style)
@@ -242,6 +289,19 @@ class home_page(QWidget):
         self.table.verticalHeader().setVisible(False)
         fit_table_to_contents(self.table)
         self.main_layout.addWidget(self.table)
+
+    def create_sold_positions(self, data: pd.DataFrame):
+        data = data.rename(columns={"Partially sold bool": "Is partially sold"})
+        data = data.sort_values(by=["Profit"], ascending = False)
+        sold_pos_table = Table_four_items()
+        self.model = TableModelDF_profits(data)
+        sold_pos_table.setModel(self.model)
+        sold_pos_table.setStyleSheet(self.table_style)
+
+        sold_pos_table.setAlternatingRowColors(True)
+        sold_pos_table.verticalHeader().setVisible(False)
+        fit_table_to_contents(sold_pos_table)
+        self.main_layout.addWidget(sold_pos_table)
 
     def add_figures(self):
         images_layout = QHBoxLayout()

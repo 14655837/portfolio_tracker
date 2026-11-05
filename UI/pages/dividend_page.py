@@ -90,6 +90,7 @@ class dividend_page(QWidget):
         self.div_per_year = dividends_per_year(dividend_info)
         div_per_year_plot(self.div_per_year)
         self.add_div_figure("div_per_year.png")
+        self.create_title("Upcoming dividends")
         self.add_upcoming_div(upcoming_div)
 
         self.setLayout(self.page_layout)
@@ -119,6 +120,16 @@ class dividend_page(QWidget):
         self.image_label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         self.div_figure(file_name)
         self.page_layout.addWidget(self.image_label)
+
+    def create_title(self, title_name):
+        title = QLabel(title_name)
+        font = title.font()
+        font.setPointSize(20)
+        title.setFont(font)
+        title.setAlignment(
+            Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop
+        )
+        self.page_layout.addWidget(title)
     
     def div_figure(self, option: str):
         #TODO: Add check so there won't come an error

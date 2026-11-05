@@ -7,7 +7,7 @@ from datetime import datetime
 
 from .time_functions import find_today
 from .get_portfolio import create_df
-from .currency import eur_usd_on_dates, give_ticker_eur_usd
+from .currency import eur_usd_on_dates, give_ticker_eur_usd, decide_usd_eur
 from .positions import find_all_positions, give_ticker_dict_positions
 
 PROJECT_DIR = str(Path(__file__).resolve().parent.parent)
@@ -43,7 +43,6 @@ def dividends_per_pos(df: pd.core.frame.DataFrame, pos_name: str) -> tuple[dict,
     #find number of stocks on each dividend date
     tracker_list = []
     for date in dividend_data.index:
-        # date = date.strftime('%d-%m-%Y')
         temp_df = df_stock[df_stock['Datum'] < date]
         num_stocks = sum(temp_df['Aantal'].values)
         tracker_list.append(num_stocks)
@@ -55,18 +54,18 @@ def dividends_per_pos(df: pd.core.frame.DataFrame, pos_name: str) -> tuple[dict,
     assert(all(tracker_list >= 0))
 
     if len(dividend_data.values) > 0 and ticker.history_metadata["currency"] == "USD":
-            ticker_eur_usd = give_ticker_eur_usd()
-            fx_rates = eur_usd_on_dates(ticker_eur_usd,relevant_dates,to_eur=True)
-            values = np.array([
-                dividend_data[date] * fx_rates[date.strftime("%Y-%m-%d")]
-                for date in relevant_dates
-            ])
+        ticker_eur_usd = give_ticker_eur_usd()
+        fx_rates = eur_usd_on_dates(ticker_eur_usd, relevant_dates, to_eur=True)
+        values = np.array([
+            dividend_data[date] * fx_rates[date.strftime("%Y-%m-%d")]
+            for date in relevant_dates
+        ])
 
-            keys = list(dividend_data.keys())
-            new_dividend_data = dict()
-            for i in range(len(keys)):
-                new_dividend_data[keys[i]] = values[i]
-            dividend_data = new_dividend_data
+        keys = list(dividend_data.keys())
+        new_dividend_data = dict()
+        for i in range(len(keys)):
+            new_dividend_data[keys[i]] = values[i]
+        dividend_data = new_dividend_data
 
     if type(dividend_data) != dict:
         dividend_data = dict(dividend_data)
@@ -210,6 +209,7 @@ def retrieve_div_date(ticker):
 def dividends_coming(ticker_dict: dict, today) -> dict[list[tuple[str, float]]]:
     """ Find and return all the announced upcoming dividends
     """
+    # Add the number of stocks so it can be multiplied and the whole amount is shown!
     upcoming_div_dict = dict()
     today = datetime.strptime(today, "%Y-%m-%d").date()
 
@@ -220,8 +220,10 @@ def dividends_coming(ticker_dict: dict, today) -> dict[list[tuple[str, float]]]:
             ex_div = datetime.fromtimestamp(ex_div).date()
             if ex_div > today:
                 dividend_rate = ticker.info.get("dividendRate")
+                ticker_usd = give_ticker_eur_usd()
+                usd_eur = decide_usd_eur(ticker_usd)
                 upcoming_div_dict[ex_div] = upcoming_div_dict.get(ex_div, []) + [
-                    (pos, dividend_rate)]
+                    (pos, dividend_rate * usd_eur)]
 
     return dict(sorted(upcoming_div_dict.items()))
 

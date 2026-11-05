@@ -68,6 +68,7 @@ class add_transaction(QWidget):
     def get_buy_or_sell(self, style):
         self.buy_or_sell = QComboBox()
         self.buy_or_sell.addItems(["Buy", "Sell"])
+        self.buy_or_sell.setCurrentIndex(0)
         
         # Needed to align the shown text
         self.buy_or_sell.setEditable(True)
@@ -246,7 +247,6 @@ class add_transaction(QWidget):
             self.mistake_label.setText("Transaction Uploaded")
             self.mistake_label.setStyleSheet("color: green;")
             self.change = True
-            # Go back to homepage?
         else:
             print("Something went wrong :(")
             self.mistake_label.setText("Something went wrong :(")

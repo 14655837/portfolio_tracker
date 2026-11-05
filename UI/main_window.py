@@ -37,10 +37,12 @@ from portfolio_tracker.UI.pages.import_transactions_page import import_transacti
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-def give_insights(pos_dict_sorted: dict, total_buy_price: dict):
+def give_insights(transaction_df: pd.DataFrame, pos_dict_sorted: dict, total_buy_price: dict):
     """Gives a dict with all the positions and its profit in percentages"""
     df = pd.DataFrame()
     df['Positions'] = list(pos_dict_sorted.keys())
+    df["N stocks"] = [sum(transaction_df["Aantal"][transaction_df["Product"] == pos]) 
+                         for pos in df['Positions']]
     df['Profit'] = [pos_dict_sorted[pos] - total_buy_price[pos] for pos in df['Positions']]
     df['Procentual profit'] = [df['Profit'][df['Positions'] == pos].item() / 
                 total_buy_price[pos] if total_buy_price[pos] > 0 else 0 
@@ -95,7 +97,7 @@ class main_window(QMainWindow):
         self.setCentralWidget(self.stack)
 
         # Build each "page" as its own widget
-        self.home_page = home_page(self.insights, self.overview)
+        self.home_page = home_page(self.insights, self.overview, self.profits_df)
         self.pie_page = pie_page()
         self.performance_fig_page = perf_fig_page()
         self.treemap_page = treemap_page()
@@ -158,7 +160,8 @@ class main_window(QMainWindow):
         return new_page
 
     def replace_home_page(self):
-        new_page = home_page(self.insights, self.overview)
+        new_page = home_page(self.insights, self.overview, self.profits_df)
+        new_page = make_scrollable(new_page)
         self.stack.insertWidget(0, new_page)
         self.stack.removeWidget(self.home_page)
         self.home_page.deleteLater()
@@ -187,10 +190,11 @@ class main_window(QMainWindow):
         transaction_per_pos = make_dict_index_tran_per_pos(self.df, all_positions)
         _, total_buy_price = average_order_price(self.df, transaction_per_pos)
 
-        self.insights = give_insights(self.sorted_pos_dict, total_buy_price)
+        self.insights = give_insights(self.df, self.sorted_pos_dict, total_buy_price)
         self.insights["Current Value"] = [value for value in self.insights["Positions"].map(self.sorted_pos_dict)]
         self.insights = self.insights[self.insights["Current Value"] != 0]
-        self.insights = self.insights[["Positions", "Current Value", "Profit", "Procentual profit"]]
+        self.insights = self.insights[["Positions", "N stocks", "Current Value", "Profit", 
+                                       "Procentual profit"]]
 
         self.profit_cur_pos = sum([float(profit) for profit in self.insights["Profit"]])
         self.profits_df = calc_profits_pos_dict(self.df, all_positions)

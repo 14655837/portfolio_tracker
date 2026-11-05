@@ -22,6 +22,8 @@ Make the plots working inside the application! (so it can reload)
 Do something with a cache so it can run faster!
 
 Improve Dividend page
+	At least:
+		- Add title above the table with upcoming dividends called "Upcoming dividends".
 
 Add new pie_plots:
 	Strategy

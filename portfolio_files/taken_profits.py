@@ -61,13 +61,13 @@ def calc_profits_pos_dict(df, all_positions) -> pd.DataFrame:
         partially_sold_bools.append(sum(aantal_column) != 0)
 
     return pd.DataFrame({"Position": positions,
-                        "Profits": profits,
-                        "Procentaul Profit": profit_percentage,
+                        "Profit": profits,
+                        "Profit in %": profit_percentage,
                         "Partially sold bool": partially_sold_bools
                         })
 
 def calc_profit_total(taken_profit_df: pd.DataFrame) -> float:
-    return sum(taken_profit_df["Profits"])
+    return sum(taken_profit_df["Profit"])
 
 # Result of calc_profit_total is pretty close:
 #   It gives 794 (at 1-12-2025), where in reality it's 630.67, but that includes the minus 192,95 of Multiplan
