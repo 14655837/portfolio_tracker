@@ -14,7 +14,8 @@ import pandas as pd
 import sys
 import os
 
-from portfolio_tracker.UI.help_functions.tables import TableModelDF, TableModelDF_profits, TableModelLists, Table_four_items, Table_two_items_75_25
+from portfolio_tracker.UI.help_functions.tables import TableModelDFAdjustedProfit, TableModelDF_profits, TableModelLists, Table_four_items, Table_two_items_75_25
+from portfolio_tracker.database.database import remove_all_positions, get_connection
 
 from portfolio_tracker.portfolio_files.get_portfolio import create_df
 from portfolio_tracker.portfolio_files.profits_per_pos import make_dict_index_tran_per_pos, average_order_price
@@ -113,6 +114,8 @@ class home_page(QWidget):
 
         self.refresh_btn = QPushButton("Resfresh positions")
         self.main_layout.addWidget(self.refresh_btn)
+        self.remove_porfotlio_button()
+        self.remove_btn.clicked.connect(self.remove_porftofolio_functional)
         self.setLayout(self.main_layout)
 
     def create_title(self, title_name, size: int = 30):
@@ -139,7 +142,7 @@ class home_page(QWidget):
 
     def create_position_overview(self):
         self.table = Table_four_items()
-        self.model = TableModelDF(self.insights)
+        self.model = TableModelDFAdjustedProfit(self.insights)
         self.table.setModel(self.model)
         self.table.setStyleSheet(self.table_style)
 
@@ -220,4 +223,26 @@ class home_page(QWidget):
             }
         """)
         self.main_layout.addWidget(menu_bar)
-        
+
+    def remove_porftofolio_functional(self):
+        connection = get_connection()
+        remove_all_positions(connection)
+        connection.close()
+
+    def remove_porfotlio_button(self):
+        self.remove_btn = QPushButton("Remove portfolio")
+        self.remove_btn.setStyleSheet("""
+            QPushButton {
+                color: black;
+                background-color: red;
+            }
+
+            QPushButton:hover {
+                background-color: darkred;
+            }
+
+            QPushButton:pressed {
+                background-color: saddlebrown;
+            }
+        """)
+        self.main_layout.addWidget(self.remove_btn)

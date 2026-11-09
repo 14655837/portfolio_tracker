@@ -221,6 +221,11 @@ def check_and_print(item_dict: dict):
     
     connection.close()
 
+def remove_all_positions(connection):
+    connection.execute("DROP TABLE IF EXISTS transactions")
+    connection.execute("DROP TABLE IF EXISTS securities")
+    connection.commit()
+
 if __name__ == "__main__":
     print("Running database.py")
     
