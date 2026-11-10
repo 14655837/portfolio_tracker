@@ -217,7 +217,6 @@ class add_transaction(QWidget):
         )
 
         rows = isin_retriev.fetchone()
-        assert len(rows) == 0 or len(rows) == 1
 
         if len(rows) == 1:
             isin = rows[0]

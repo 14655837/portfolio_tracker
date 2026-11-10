@@ -2,7 +2,8 @@ from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout,
     QPushButton, QLabel, QHBoxLayout,
     QApplication, QStackedWidget,
-    QTableView, QHeaderView, QTableWidget
+    QTableView, QHeaderView, QTableWidget,
+    QMessageBox
 )
 from PySide6.QtCore import QSize, Qt, QAbstractTableModel
 from portfolio_tracker.UI.layout_color import Color
@@ -115,7 +116,7 @@ class home_page(QWidget):
         self.refresh_btn = QPushButton("Resfresh positions")
         self.main_layout.addWidget(self.refresh_btn)
         self.remove_porfotlio_button()
-        self.remove_btn.clicked.connect(self.remove_porftofolio_functional)
+        self.remove_btn.clicked.connect(self.yes_no_pop_up)
         self.setLayout(self.main_layout)
 
     def create_title(self, title_name, size: int = 30):
@@ -246,3 +247,21 @@ class home_page(QWidget):
             }
         """)
         self.main_layout.addWidget(self.remove_btn)
+
+    def yes_no_pop_up(self):
+        flags = QMessageBox.StandardButton.Yes
+        flags |= QMessageBox.StandardButton.No
+
+        question = "Are you sure you want to delete all positions?"
+        response = QMessageBox.question(self, "Question",
+                                            question,
+                                            flags)
+
+        if response == QMessageBox.Yes:
+            self.remove_porftofolio_functional()
+            return True
+        elif response == QMessageBox.No:
+            return False
+        else:
+            print("Nothing is chosen")
+            return False

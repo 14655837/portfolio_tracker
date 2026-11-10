@@ -8,19 +8,9 @@ NEXT JOB:
 
 Add the handling of stock splits in it! Can be done with Ticker.info!
 
-MAYBE:
-Put the menu (that is on the main_page) in all pages. Probably by putting the code in
-	main_window.py and then importing it to the other pages!
-		Maybe move the import transaction and add transaction to a different place!
-
 Soon:
 
-Make the plots working inside the application! (so it can reload)
-
 Do something with a cache so it can run faster!
-
-Improve Dividend page
-	At least:
 
 Add new pie_plots:
 	Strategy
@@ -32,10 +22,8 @@ fd.funds_data.sector_weightings to retrieve the sector of ETFs
 		OID
 	
 Maybe make a resfresh button instead of refreshing when going back to home page.
-	Done, but still make it so it shows refresh!
-'
+	Done, but still make it so it shows refresh! (maybe by a pop up (like the are you sure))
 
-Page where data can be removed
 
 Handling of creation of empty plots
 
@@ -48,14 +36,13 @@ Wat is nodig voor MPV?
 
 Oke layout
 Make it workable for forend (add transactions file and manual) /
-Also create th possibility to sell positions and delete the whole portfolio and to delete or undo a transaction.
+Also create th possibility to sell positions and delete the whole portfolio and to delete or undo a transaction.\
 Handle stock splits
 Some sort of cache that you don't have to reuplode every time!
 Make it that the vizualisations work without a download upfront /
-Make the application a application (so it can be started without going into python
+Make the application a application (so it can be started without going into python)
 Fix the empty plot
 Fix the performance of if ETF
-
 
 Maybe Later
 Create watchlist with daily trend and trend since added in watchlist

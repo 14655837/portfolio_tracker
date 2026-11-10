@@ -89,6 +89,8 @@ class main_window(QMainWindow):
         super().__init__()
         self.setWindowTitle("Portfolio Tracker")
 
+        self.change_tracker = False
+
         initialize_database()
         self.create_data()
 
@@ -120,12 +122,13 @@ class main_window(QMainWindow):
         self.dividend_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
         self.treemap_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
 
-        self.imp_transaction_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
-        self.add_transaction_page.back_btn.clicked.connect(lambda: self.stack.setCurrentIndex(0))
+        self.imp_transaction_page.back_btn.clicked.connect(lambda: self.go_back_and_set_change())
+        self.add_transaction_page.back_btn.clicked.connect(lambda: self.go_back_and_set_change())
 
         self.home_page.refresh_btn.clicked.connect(
-                    lambda: self.go_home_and_reload(self.add_transaction_page.change)
+                    lambda: self.go_home_and_reload()
             )
+        
         # pages that are rebuilt on reload: attribute name -> (stack index, how to build it)
         self._page_specs = {
             "pie_page":             (1, lambda: pie_page()),
@@ -134,11 +137,20 @@ class main_window(QMainWindow):
             "treemap_page":         (4, lambda: treemap_page()),
         }
 
-
-    def go_home_and_reload(self, change: bool):
+    def go_back_and_set_change(self):
         self.stack.setCurrentIndex(0)
-        if change == True:
-            change = False
+        if self.change_tracker == False:
+            self.change_tracker = (self.imp_transaction_page.change or 
+                                   self.add_transaction_page.change)
+
+    def go_home_and_reload(self):
+        self.stack.setCurrentIndex(0)
+        if self.change_tracker or False: #if change_tracker wanted remove or False
+                        #Thoughts about that, if eneough time has passed, you do want to 
+                        # refresh again
+            self.change_tracker = False
+            self.imp_transaction_page.change = False
+            self.add_transaction_page.change = False
             self.reload_all()
 
     def reload_all(self):
@@ -161,13 +173,12 @@ class main_window(QMainWindow):
 
     def replace_home_page(self):
         new_page = home_page(self.insights, self.overview, self.profits_df)
-        new_page = make_scrollable(new_page)
-        self.stack.insertWidget(0, new_page)
+        self.stack.insertWidget(0, make_scrollable(new_page))
         self.stack.removeWidget(self.home_page)
         self.home_page.deleteLater()
         self.home_page = new_page
-        self.connect_home_buttons()          # the new page has new buttons
-        self.stack.setCurrentIndex(0)        # make sure we stay on the home page
+        self.connect_home_buttons()
+        self.stack.setCurrentIndex(0) # stay on home page
 
     def connect_home_buttons(self):
         self.home_page.more_pie_but.clicked.connect(lambda: self.stack.setCurrentIndex(1))
