@@ -14,7 +14,7 @@ from .time_functions import find_num_dates, find_all_dates, find_start_date_port
 from .currency import find_all_eur_usd, give_ticker_eur_usd
 from .positions import find_all_positions
 from .performance import keep_track_of_original_input, portfolio_input_and_value, avg_array_axis0
-from .performance_if_etf import all_input_to_etf, all_input_to_etf_nochange
+from .performance_if_etf import get_all_input_to_etf, create_data_etf
 
 PROJECT_DIR = str(Path(__file__).resolve().parent.parent)
 
@@ -92,6 +92,10 @@ def create_all_performance_plots(df, etfs: dict = {"VUSA.AS": "S&P 500", "VWRL.A
     start_date = find_start_date_port(df)
     num_dates = find_num_dates(today, start_date)
     all_dates = find_all_dates(num_dates, start_date)
+    print(start_date)
+    print(today)
+    print(num_dates)
+    print(all_dates)
     ticker_currency = give_ticker_eur_usd()
     eurusd_data = find_all_eur_usd(ticker_currency, num_dates, start_date)
     all_values_all_stocks, original_input = portfolio_input_and_value(df, all_positons, num_dates, all_dates, eurusd_data, start_date)
@@ -103,8 +107,11 @@ def create_all_performance_plots(df, etfs: dict = {"VUSA.AS": "S&P 500", "VWRL.A
     plot_portfolio_perf(performance)
 
     for etf, name in etfs.items():
-        data_if_etf = np.array(all_input_to_etf(df, etf, all_dates, start_date, today))
-        only_input_data = all_input_to_etf_nochange(df, all_dates)
+        etf_data = create_data_etf(etf, start_date, today, all_dates)
+        num_etf_stocks, only_input_data = get_all_input_to_etf(df, etf_data, all_dates)
+        data_if_etf = num_etf_stocks * np.array(list(etf_data.values()))
+        # data_if_etf = np.array(all_input_to_etf(df, etf, all_dates, start_date, today))
+        # only_input_data = all_input_to_etf_nochange(df, all_dates)
         performance_etf = calc_relative_performance_spec_start(data_if_etf, only_input_data, 'All')
         plot_portfolio_etf(performance_etf, etf_name= name)
         compare_perf_to_etf(performance, performance_etf, name)

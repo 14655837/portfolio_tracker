@@ -1,5 +1,7 @@
 TODO List:
 
+Fix performance figures (om het meer gelijke te trekken met qetQuin)
+
 Turn it into a complete application
 
 Fix placemants of the different parts of the application
@@ -24,11 +26,13 @@ fd.funds_data.sector_weightings to retrieve the sector of ETFs
 Maybe make a resfresh button instead of refreshing when going back to home page.
 	Done, but still make it so it shows refresh! (maybe by a pop up (like the are you sure))
 
+Make plots hoverable (mostly the tree plot)
 
 Handling of creation of empty plots
 
 Consider:
 In if_etf, I remove the total sell of the invested capital, but should I do that? And do I also do that with stocks. I should probably remove the corresponding invested capital. So removing: Amount / (1 + profit percentage (e.g. 40) / 100)
+	I think this is fixed
 
 Maybe automatic refresh every day 15:40?
 

@@ -123,7 +123,7 @@ def find_start_date_port(df: pd.core.frame.DataFrame) -> pd.Timestamp:
     return start_date
 
 def find_num_dates(today: str, start_date: datetime) -> int:
-    today_in_date = pd.to_datetime(today, format='mixed', dayfirst=True)
+    today_in_date = pd.to_datetime(today, format='%Y-%m-%d') #pd.to_datetime(today, format='mixed', dayfirst=True)
     num_of_dates = today_in_date - start_date
 
     if type(num_of_dates) == pd.TimedeltaIndex:
