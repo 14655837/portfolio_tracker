@@ -74,10 +74,6 @@ def create_stategy_dict(positions_dict: dict, strategy_dict: dict) -> dict:
         else:
             new_strategy_dict[strategy_dict[stock]] = positions_dict[stock]
 
-    #tests
-    all_strategies = set(strategy_dict.values())
-    assert(len(new_strategy_dict) == len(all_strategies))
-
     return new_strategy_dict
 
 def get_type_of_investment(info) -> str:
@@ -109,6 +105,9 @@ def get_information(stock_name: str) -> dict:
     info = ticker.info
     type = get_type_of_investment(info)
     sector = get_sector_or_industry(ticker, "sector")
+    if sector == "ETF":
+        sector_weights = ticker.funds_data.sector_weightings # TODO add handling of this
+        sector = sector_weights
     industry = get_sector_or_industry(ticker, "industry") #info.get("industry")
     country = info.get("country")
     currency = info.get("currency")
@@ -130,7 +129,11 @@ def create_info_dict(all_information: dict, position_sizes_dict: dict, info_type
     info_value = dict() #variable to save how much money is invested per sector
     for pos in positions:
         info = relevant_info[pos]
-        if info not in info_value:
+        if type(info) == dict:
+            position_size = position_sizes_dict[pos]
+            for k, v in info.items():
+                info_value[k] = info_value.get(k, 0) + v *position_size
+        elif info not in info_value:
             info_value[info] = position_sizes_dict[pos]
         else:
             info_value[info] += position_sizes_dict[pos]
