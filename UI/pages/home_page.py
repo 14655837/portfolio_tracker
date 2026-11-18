@@ -153,6 +153,18 @@ class home_page(QWidget):
         self.main_layout.addWidget(self.table)
 
     def create_sold_positions(self, data: pd.DataFrame):
+        data["Profit in %"] = [round(item, 2)for item in data["Profit in %"]]
+        data["Profit"] = [round(item, 2)for item in data["Profit"]]
+
+        def return_yer_or_no(item: bool) -> str:
+            if type(item) != bool:
+                return "nvt"
+            if item:
+                return "Yes"
+            else:
+                return "No"
+            
+        data["Partially sold bool"] = [return_yer_or_no(item) for item in data["Partially sold bool"]]
         data = data.rename(columns={"Partially sold bool": "Is partially sold"})
         data = data.sort_values(by=["Profit"], ascending = False)
         sold_pos_table = Table_four_items()

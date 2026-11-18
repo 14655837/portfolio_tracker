@@ -27,9 +27,6 @@ def keep_track_of_num_stocks(tran_act: pd.core.frame.DataFrame, stock_name: str,
     if len(transaction_cur_stock) == 0:
         return np.array([0 for _ in range(num_dates)])
 
-    if stock_name == "VUSA.AS":
-        # print(transaction_cur_stock["Datum"], transaction_cur_stock["Aantal"], transaction_cur_stock["Waarde"])
-        pass
     track_list_num = [0]
 
     all_dates = pd.to_datetime(all_dates, format="%d-%m-%Y")
@@ -60,7 +57,6 @@ def keep_track_of_value_stocks(tran_act: pd.core.frame.DataFrame, stock_name: st
     data_cur_stock is the date of the stock it's value
     """
     track_list_num = keep_track_of_num_stocks(tran_act, stock_name, num_dates, all_dates)
-    print(stock_name, track_list_num[-1])
     dates_stock_trading = [date_with_time_to_str(str(string)) for string in list(data_cur_stock.index)]
     close_cur_stock = data_cur_stock['Close'][stock_name].values
     track_list_value = [0]

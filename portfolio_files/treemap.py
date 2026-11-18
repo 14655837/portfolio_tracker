@@ -45,6 +45,7 @@ def create_data(df_file: str) -> pd.DataFrame:
 
 def get_sectors(insights: pd.DataFrame):
     sector = dict()
+
     for pos in insights["Positions"]:
         ticker = yf.Ticker(pos)
         info = ticker.info
@@ -55,7 +56,8 @@ def get_sectors(insights: pd.DataFrame):
 
     return sector
 
-def create_treemap(insights: pd.DataFrame):
+def create_treemap_png(insights: pd.DataFrame):
+    """"""
     insights["Sectors"] = list(get_sectors(insights).values())
 
     fig = px.treemap(
@@ -64,11 +66,42 @@ def create_treemap(insights: pd.DataFrame):
                     values='Current Value',
                     color = 'Procentual profit',
                     color_continuous_scale='RdYlGn',
-                    range_color=[-100, 100]
+                    range_color=[-100, 100],
+                    width=800,
+                    height=800
                     )
-    #For interaction use:  hover_data={'Total Lines': True, 'Cloned Lines': True, 'Cloned % (Color)': ':.2f'},
     fig.update_layout(margin = dict(t=50, l=25, r=25, b=25))
     fig.write_image(PROJECT_DIR + '/figures/treemap/treemap.png')
+
+def create_treemap(insights: pd.DataFrame):
+    insights["Sectors"] = list(get_sectors(insights).values())
+
+    fig = px.treemap(
+        insights,
+        path=[px.Constant("all"),'Sectors',"Positions"],
+        values='Current Value',
+        color='Procentual profit',
+        color_continuous_scale='RdYlGn',
+        range_color=[-100, 100]
+    )
+
+    fig.update_layout(margin=dict(t=50, l=25, r=25, b=25), autosize=True)
+
+    fig.update_traces(
+        hovertemplate=(
+            "<b>%{label}</b><br>"
+            "Current Value: %{value:,.2f}<br>"
+            "Profit: %{color:.2f}%"
+        )
+    )
+
+    # Save as interactive HTML
+    fig.write_html(
+        PROJECT_DIR + '/figures/treemap/treemap.html',
+        full_html=True,
+        include_plotlyjs=True,
+        config={'responsive': True}
+    )
 
 if __name__ == "__main__":
     print("Running heatmap.py")

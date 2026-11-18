@@ -105,10 +105,13 @@ def get_information(stock_name: str) -> dict:
     info = ticker.info
     type = get_type_of_investment(info)
     sector = get_sector_or_industry(ticker, "sector")
+
+    #handling for ETFs
     if sector == "ETF":
-        sector_weights = ticker.funds_data.sector_weightings # TODO add handling of this
+        sector_weights = ticker.funds_data.sector_weightings
         sector = sector_weights
-    industry = get_sector_or_industry(ticker, "industry") #info.get("industry")
+
+    industry = get_sector_or_industry(ticker, "industry")
     country = info.get("country")
     currency = info.get("currency")
     return {"type": type, "sector": sector, "industry": industry, 
@@ -129,10 +132,11 @@ def create_info_dict(all_information: dict, position_sizes_dict: dict, info_type
     info_value = dict() #variable to save how much money is invested per sector
     for pos in positions:
         info = relevant_info[pos]
+        #if a position is a etf, the data is saved in a dict instead of a string
         if type(info) == dict:
             position_size = position_sizes_dict[pos]
             for k, v in info.items():
-                info_value[k] = info_value.get(k, 0) + v *position_size
+                info_value[k] = info_value.get(k, 0) + v * position_size
         elif info not in info_value:
             info_value[info] = position_sizes_dict[pos]
         else:
