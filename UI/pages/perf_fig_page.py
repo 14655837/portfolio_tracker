@@ -66,7 +66,7 @@ class perf_fig_page(QWidget):
         self.btn_all_world.clicked.connect(lambda: self.pie_figure("Your portofolio vs All World"))
         self.btn_AEX.clicked.connect(lambda: self.pie_figure("Your portofolio vs AEX"))
 
-        self.value_vs_initial.click()
+        self.btn_SandP500.click()
 
     def pie_figure(self, option: str):
         #TODO: Add check so there won't come an error

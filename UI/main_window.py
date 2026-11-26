@@ -13,6 +13,8 @@ from pathlib import Path
 import sys
 import os
 import pandas as pd
+import pickle
+import time
 
 from portfolio_tracker.portfolio_files.get_portfolio import create_df_from_db, create_df
 from portfolio_tracker.portfolio_files.profits_per_pos import make_dict_index_tran_per_pos, average_order_price
@@ -38,6 +40,20 @@ from portfolio_tracker.UI.pages.dividend_page import dividend_page
 from portfolio_tracker.UI.pages.import_transactions_page import import_transactions_page
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+CACHE_FOLDER = BASE_DIR / "cache"
+MAX_AGE = 24 * 60 * 60 # 24 hours
+
+def time_has_to_refresh(saved_time) -> bool:
+    """function to check if a refresh of the data is necessary or if
+    its fine to use the cache. In this case its fine to use the cache,
+    if the last refresh was less than 24 hours ago and 16:00 hasn't
+    passed yet"""
+    now = time.localtime()
+    day = now.tm_mday if now.tm_hour >= 16 else now.tm_mday - 1
+
+    last_16 = time.mktime((now.tm_year, now.tm_mon, day, 16, 0, 0, 0, 0, -1))
+
+    return time.time() - saved_time > MAX_AGE and saved_time <= last_16
 
 def give_insights(transaction_df: pd.DataFrame, pos_dict_sorted: dict, total_buy_price: dict):
     """Gives a dict with all the positions and its profit in percentages"""
@@ -94,7 +110,22 @@ class main_window(QMainWindow):
         self.change_tracker = False
 
         initialize_database()
-        self.create_data()
+
+        # Comparing the returned list to empty list
+        if os.listdir(CACHE_FOLDER) == []:
+            print("No files found in the directory.")
+            self.create_data()
+        else:
+            print("Some files found in the directory.")
+            with open(CACHE_FOLDER / "previous_time.pkl", 'rb') as f:
+                time_most_recent_refresh = pickle.load(f)
+
+            if time_has_to_refresh(time_most_recent_refresh):
+                print("Because of time it has to refresh")
+                self.create_data()
+            else:
+                print("No refresh needed")
+                self.load_cache_data()
 
         self.setFixedSize(QSize(800, 800))
         self.stack = QStackedWidget()
@@ -241,6 +272,8 @@ class main_window(QMainWindow):
         self.create_dividend_data(today)
         self.create_overview_dict()
 
+        self.cache_data()
+
     def create_dividend_data(self, today):
         self.dividend_data = dividends_all_positions(self.df)
         self.total_dividends = calc_total_div(self.dividend_data)
@@ -259,6 +292,41 @@ class main_window(QMainWindow):
         create_all_pie_plots(self.sorted_pos_dict, self.all_yf_info)
         create_all_performance_plots(self.df, averages, averages_initial, start_date, today, all_dates)
         create_treemap(self.old_insights)
+
+    def cache_data(self):
+        with open(CACHE_FOLDER / "insights.pkl", 'wb') as f:
+            pickle.dump(self.insights, f)
+
+        with open(CACHE_FOLDER / "overview.pkl", 'wb') as f:
+            pickle.dump(self.overview, f)
+
+        with open(CACHE_FOLDER / "profits_df.pkl", 'wb') as f:
+            pickle.dump(self.profits_df, f)
+
+        with open(CACHE_FOLDER / "dividend_data.pkl", 'wb') as f:
+            pickle.dump(self.dividend_data, f)
+
+        with open(CACHE_FOLDER / "upcoming_div.pkl", 'wb') as f:
+            pickle.dump(self.upcoming_div, f)
+
+        with open(CACHE_FOLDER / "previous_time.pkl", 'wb') as f:
+            pickle.dump(time.time(), f)
+
+    def load_cache_data(self):
+        with open(CACHE_FOLDER / "insights.pkl", 'rb') as f:
+            self.insights = pickle.load(f)
+
+        with open(CACHE_FOLDER / "overview.pkl", 'rb') as f:
+            self.overview = pickle.load(f)
+
+        with open(CACHE_FOLDER / "profits_df.pkl", 'rb') as f:
+            self.profits_df = pickle.load(f)
+
+        with open(CACHE_FOLDER / "dividend_data.pkl", 'rb') as f:
+            self.dividend_data = pickle.load(f)
+
+        with open(CACHE_FOLDER / "upcoming_div.pkl", 'rb') as f:
+            self.upcoming_div = pickle.load(f)
 
 def run_app(transactions_file_path):
     app = QApplication(sys.argv)

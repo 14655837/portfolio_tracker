@@ -78,7 +78,7 @@ def plot_portfolio_etf(performance_data: np.array, etf_name: str) -> None:
 def compare_perf_to_etf(performance_port: np.array, performance_etf: np.array, etf_name: str) -> None:
     plt.plot(performance_port, color = 'red')
     plt.plot(performance_etf, color = 'blue')
-    plt.legend(["My porotofolio", etf_name], loc="lower right")
+    plt.legend(["My portofolio", etf_name], loc="lower right")
     title = "Your portofolio vs " + etf_name
     plt.title(title)
     plt.xlabel("Number of days")
