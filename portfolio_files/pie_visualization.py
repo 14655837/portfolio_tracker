@@ -11,6 +11,7 @@ from .get_portfolio import create_df, create_df_from_db
 from .time_functions import find_today, find_tommorow
 from .currency import give_ticker_eur_usd, decide_usd_eur
 from .positions import find_all_positions, calc_cur_pos_sizes, sort_positions_dict
+from .load_stock_date import get_information_all
 
 PROJECT_DIR = str(Path(__file__).resolve().parent.parent)
 
@@ -75,56 +76,6 @@ def create_stategy_dict(positions_dict: dict, strategy_dict: dict) -> dict:
             new_strategy_dict[strategy_dict[stock]] = positions_dict[stock]
 
     return new_strategy_dict
-
-def get_type_of_investment(info) -> str:
-    type = info.get("typeDisp")
-    if type == "Cryptocurrency":
-        return "Crypto"
-    elif type == "Equity":
-        return "Stock"
-    else:
-        return type
-
-def get_sector_or_industry(ticker, info_type: str) -> str:
-    """"""
-    info = ticker.info
-    sector_or_industry = info.get(info_type)
-    if sector_or_industry == None:
-        equity_type = info.get("typeDisp")
-        if equity_type == "Cryptocurrency":
-            sector_or_industry = "Crypto"
-        else:
-            sector_or_industry = equity_type
-
-    return sector_or_industry
-
-def get_information(stock_name: str) -> dict:
-    """Finds the sector, industry and country of a stock and saves 
-    them in a dictionary"""
-    ticker = yf.Ticker(stock_name)
-    info = ticker.info
-    type = get_type_of_investment(info)
-    sector = get_sector_or_industry(ticker, "sector")
-
-    #handling for ETFs
-    if sector == "ETF":
-        sector_weights = ticker.funds_data.sector_weightings
-        sector = sector_weights
-
-    industry = get_sector_or_industry(ticker, "industry")
-    country = info.get("country")
-    currency = info.get("currency")
-    return {"type": type, "sector": sector, "industry": industry, 
-            "country": country, "currency": currency}
-
-def get_information_all(positions_dict: list) -> dict:
-    """Retrievs all the info for the different pie plots for all the stocks"""
-    all_positions = positions_dict.keys()
-    all_info = dict()
-    for pos in all_positions:
-        all_info[pos] = get_information(pos)
-    assert(len(all_info) == len(all_positions))
-    return all_info
 
 def create_info_dict(all_information: dict, position_sizes_dict: dict, info_type: str) -> dict:
     positions = list(all_information.keys())
@@ -201,9 +152,15 @@ def create_stategy_plot(strat_dict: dict) -> None:
     plt.savefig(PROJECT_DIR + '/figures/pie_figures/strategies.png', dpi=300, bbox_inches='tight')
     plt.close()
 
-def create_all_pie_plots(positions_sorted_dict: dict) -> None:
+def create_all_pie_plots(positions_sorted_dict: dict, all_info: dict) -> None:
+    """ This function creates all the piie plots in ones, of the functions above, so
+    only one function has to be called.
+    
+    input:
+    positions_sorted_dict is a dict with all the current positions of a porftolio
+        and their sizes in euros sorted from high to low. 
+    all_info is the dict created by the func get_information_all()"""
     positions_sorted_dict = remove_empty_pos_dict(positions_sorted_dict)
-    all_info = get_information_all(positions_sorted_dict)
 
     pie_plot_all(positions_sorted_dict)
     create_type_pie_plot(all_info, positions_sorted_dict)
@@ -230,5 +187,7 @@ if __name__ == "__main__":
 
     pos_dict = calc_cur_pos_sizes(df, all_positions, start_date = today, end_date = tomorrow, usd_to_eur = usd_eur)
     pos_dict_sorted = sort_positions_dict(pos_dict)
-    create_all_pie_plots(pos_dict_sorted)
+    print(pos_dict_sorted)
+    all_info = get_information_all(pos_dict_sorted)
+    create_all_pie_plots(pos_dict_sorted, all_info)
 

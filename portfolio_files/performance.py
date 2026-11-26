@@ -2,20 +2,16 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 from .time_functions import date_with_time_to_str, insert_all_dates_stock_df, find_today
+
 # The following is only used for tests, so not dependend on
 from .get_portfolio import create_df
 from .time_functions import find_num_dates, find_all_dates, find_start_date_port
 from .currency import find_all_eur_usd, give_ticker_eur_usd
 from .positions import find_all_positions
 
-# TODO: to make faster, make some sort of datastructure (dict with np.arrays) of the dates (in a seperate list) and a np.array with 
-#   the number of stocks per position and also a np.array with the yf finance close of all dates. Those can be multiplied by each other,
-#   and then the different positions can be + each other. Will probably be faster then current
-#   The datasturcture should be made sepreatly, so it can also be used for other functions, so the yf. doesn't need to be
-#   downloaded more often (longest part of this), and can then be saved.
-
 def keep_track_of_num_stocks(tran_act: pd.core.frame.DataFrame, stock_name: str, num_dates: int, all_dates: list) -> np.array:
     """"""
+    #TODO: ADD STOCK SPLITS!!!!!!!!!
     required_columns = {'Product', 'Datum', 'Aantal'}
     missing_columns = required_columns - set(tran_act.columns)
     if missing_columns:
@@ -34,8 +30,6 @@ def keep_track_of_num_stocks(tran_act: pd.core.frame.DataFrame, stock_name: str,
         transaction = transaction_cur_stock[
             transaction_cur_stock["Datum"] == date
         ]
-        if stock_name == "VUSA.AS" and sum(transaction['Aantal']) != 0:
-            print(sum(transaction['Aantal']))
         track_list_num.append(track_list_num[-1] + sum(transaction['Aantal']))
     
     track_list_num = track_list_num[1:]
@@ -80,47 +74,6 @@ def keep_track_of_value_stocks(tran_act: pd.core.frame.DataFrame, stock_name: st
     assert(len(track_list_value) == num_dates)
         
     return track_list_value
-
-# TODO: keep_track_of_original_input2 appears to be better than keep_track_of_original_input. Check this!
-# SO currently is keep_track_of_input not used, but 2 is.
-
-# def keep_track_of_original_input(tran_act: pd.core.frame.DataFrame, stock_name: str, num_dates: int, all_dates: list) -> list:
-#     """"""
-#     df_cur_stock = tran_act[tran_act['Product'] == stock_name]
-
-#     track = [0]
-#     i_df_cur_stock = 0
-#     buy_price = 0
-#     track_num_stocks = 0
-
-#     dates = df_cur_stock["Datum"].dt.strftime("%d-%m-%Y").tolist()
-#     for i in range(num_dates):
-#         if all_dates[i] in dates:
-#             num_stocks = df_cur_stock['Aantal'].values[i_df_cur_stock]
-
-#             if num_stocks >= 0:
-#                 value_of_buy = -df_cur_stock['Waarde'].values[i_df_cur_stock]
-
-#                 track.append(track[-1] + value_of_buy)
-#                 buy_price += value_of_buy
-#                 track_num_stocks += num_stocks
-#             else:
-#                 avg_transaction = buy_price / track_num_stocks
-#                 initial_value_sold = -(avg_transaction * num_stocks)
-
-#                 track.append(track[-1] - initial_value_sold)
-#                 track_num_stocks -= num_stocks
-#                 buy_price -= initial_value_sold
-#             i_df_cur_stock += 1
-#         else:
-#             track.append(track[-1])
-#     track = track[1:]
-
-#     #tests
-#     assert(len(track) == num_dates)
-#     assert(track[-1] >= 0)
-
-#     return track
 
 def keep_track_of_original_input(tran_act: pd.core.frame.DataFrame, stock_name: str, 
                                   num_dates: int, all_dates: list, 
@@ -216,13 +169,8 @@ if __name__ == '__main__':
     print(num_stocks)
     org_input = keep_track_of_value_stocks(df, cur_stock, num_dates, all_dates, eurusd_data, data_cur_stock)
     print(org_input[-5:])
-    # all_positons = find_all_positions(df)
+    
     all_values_all_stocks, invested_amount_all_stocks = portfolio_input_and_value(df, all_positons, num_dates, all_dates, eurusd_data, start_date)
     averages_initial = avg_array_axis0(invested_amount_all_stocks)
     averages = avg_array_axis0(all_values_all_stocks)
     print(averages[-5:], len(averages), averages_initial[-5:], len(averages_initial))
-
-    import matplotlib.pyplot as plt
-
-    plt.plot(np.array(averages) - averages_initial)
-    plt.show()

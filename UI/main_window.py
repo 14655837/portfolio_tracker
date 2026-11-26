@@ -21,6 +21,8 @@ from portfolio_tracker.portfolio_files.currency import find_all_eur_usd, give_ti
 from portfolio_tracker.portfolio_files.positions import find_all_positions, give_sorted_pos_dict, give_ticker_dict_positions
 from portfolio_tracker.portfolio_files.dividend import dividends_all_positions, calc_total_div, dividends_coming
 from portfolio_tracker.portfolio_files.taken_profits import calc_profits_pos_dict, calc_profit_total, calc_tranasaction_costs
+from portfolio_tracker.portfolio_files.load_stock_date import get_information_all
+from portfolio_tracker.portfolio_files.performance import keep_track_of_original_input, portfolio_input_and_value, avg_array_axis0
 from portfolio_tracker.portfolio_files.performance_visualization import create_all_performance_plots
 from portfolio_tracker.portfolio_files.pie_visualization import create_all_pie_plots
 from portfolio_tracker.portfolio_files.treemap import create_treemap
@@ -196,7 +198,9 @@ class main_window(QMainWindow):
         tomorrow = find_tommorow()
         ticker_uds_eur = give_ticker_eur_usd()
         usd_eur = decide_usd_eur(ticker_uds_eur)
-        self.sorted_pos_dict = give_sorted_pos_dict(self.df, all_positions, start_date = today, end_date = tomorrow, usd_to_eur = usd_eur)
+        self.sorted_pos_dict = give_sorted_pos_dict(self.df, all_positions, start_date = today, end_date = tomorrow, 
+                    usd_to_eur = usd_eur)
+        self.all_yf_info = get_information_all(self.sorted_pos_dict)
 
         transaction_per_pos = make_dict_index_tran_per_pos(self.df, all_positions)
         _, total_buy_price = average_order_price(self.df, transaction_per_pos)
@@ -221,28 +225,18 @@ class main_window(QMainWindow):
         self.insights = self.insights.drop(columns = ["Profit", "Procentual profit"])
         self.insights = self.insights.rename(columns = {"Profit_new_format": "Profit"})
 
-        if len(self.df) > 0:
-            self.create_plots()
+        # data for performance plots:
+        start_date = find_start_date_port(self.df)
+        num_dates = find_num_dates(today, start_date)
+        all_dates = find_all_dates(num_dates, start_date)
+        ticker_currency = give_ticker_eur_usd()
+        eurusd_data = find_all_eur_usd(ticker_currency, num_dates, start_date)
+        all_values_all_stocks, original_input = portfolio_input_and_value(self.df, all_positions, num_dates, all_dates, eurusd_data, start_date)
+        averages = avg_array_axis0(all_values_all_stocks)
+        averages_initial = avg_array_axis0(original_input)
 
-        # start_date = find_start_date_port(df)
-        # num_dates = find_num_dates(today, start_date)
-        # all_dates = find_all_dates(num_dates, start_date)
-        # ticker_currency = give_ticker_eur_usd()
-        # eurusd_data = find_all_eur_usd(ticker_currency, num_dates, start_date)
-        # all_values_all_stocks, original_input = portfolio_input_and_value(df, all_positons, num_dates, all_dates, eurusd_data, start_date)
-        # averages = avg_array_axis0(all_values_all_stocks)
-        # averages_initial = avg_array_axis0(original_input)
-        
-        # plot_value_vs_initial(averages, averages_initial, "Value vs invested capital")
-        # performance = calc_relative_performance_spec_start(averages, averages_initial, 'All')
-        # plot_portfolio_perf(performance)
-    
-        # for etf, name in etfs.items():
-        #     data_if_etf = np.array(all_input_to_etf(df, etf, all_dates, start_date, today))
-        #     only_input_data = all_input_to_etf_nochange(df, all_dates)
-        #     performance_etf = calc_relative_performance_spec_start(data_if_etf, only_input_data, 'All')
-        #     plot_portfolio_etf(performance_etf, etf_name= name)
-        #     compare_perf_to_etf(performance, performance_etf, name)
+        if len(self.df) > 0:
+            self.create_plots(averages, averages_initial, start_date, today, all_dates)
         
         self.create_dividend_data(today)
         self.create_overview_dict()
@@ -261,9 +255,9 @@ class main_window(QMainWindow):
                          "Costs": costs,
                          "Total profit/ loss": total_profit}
 
-    def create_plots(self):
-        create_all_pie_plots(self.sorted_pos_dict)
-        create_all_performance_plots(self.df)
+    def create_plots(self, averages, averages_initial, start_date, today, all_dates):
+        create_all_pie_plots(self.sorted_pos_dict, self.all_yf_info)
+        create_all_performance_plots(self.df, averages, averages_initial, start_date, today, all_dates)
         create_treemap(self.old_insights)
 
 def run_app(transactions_file_path):

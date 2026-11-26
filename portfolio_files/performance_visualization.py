@@ -13,7 +13,7 @@ from .get_portfolio import create_df, create_df_from_db
 from .time_functions import find_num_dates, find_all_dates, find_start_date_port, find_today, decide_start_date, find_start_date_port
 from .currency import find_all_eur_usd, give_ticker_eur_usd
 from .positions import find_all_positions
-from .performance import keep_track_of_original_input, portfolio_input_and_value, avg_array_axis0
+from .performance import portfolio_input_and_value, avg_array_axis0
 from .performance_if_etf import get_all_input_to_etf, create_data_etf
 
 PROJECT_DIR = str(Path(__file__).resolve().parent.parent)
@@ -86,22 +86,17 @@ def compare_perf_to_etf(performance_port: np.array, performance_etf: np.array, e
     plt.savefig(PROJECT_DIR + "/figures/performance_figures/" + title + ".png", dpi=300, bbox_inches='tight')
     plt.close()
 
-def create_all_performance_plots(df, etfs: dict = {"VUSA.AS": "S&P 500", "VWRL.AS": "All World", "IAEX.AS": "AEX"}):
-    all_positons = find_all_positions(df)
-    today = find_today()
-    start_date = find_start_date_port(df)
-    num_dates = find_num_dates(today, start_date)
-    all_dates = find_all_dates(num_dates, start_date)
-    print(start_date)
-    print(today)
-    print(num_dates)
-    print(all_dates)
-    ticker_currency = give_ticker_eur_usd()
-    eurusd_data = find_all_eur_usd(ticker_currency, num_dates, start_date)
-    all_values_all_stocks, original_input = portfolio_input_and_value(df, all_positons, num_dates, all_dates, eurusd_data, start_date)
-    averages = avg_array_axis0(all_values_all_stocks)
-    averages_initial = avg_array_axis0(original_input)
-    
+def create_all_performance_plots(df: pd.DataFrame, averages: np.array, averages_initial: np.array, 
+                start_date: pd.Timestamp, today: str, all_dates: list[str], 
+                    etfs: dict = {"VUSA.AS": "S&P 500", "VWRL.AS": "All World", "IAEX.AS": "AEX"}):
+    """
+    input:
+    df is the pd.DataFrame of the portfolio itself.
+    averages and averages_initial are both the output of avg_array_axis0 from the portfolio file,
+        where it is about the average performance of the portfolio.
+    start_date is the start_date of the portfolio
+    today is the current date in string form
+    all_dates are all the relevant dates for the protfolio in a list with strings"""
     plot_value_vs_initial(averages, averages_initial, "Value vs invested capital")
     performance = calc_relative_performance_spec_start(averages, averages_initial, 'All')
     plot_portfolio_perf(performance)
@@ -110,17 +105,25 @@ def create_all_performance_plots(df, etfs: dict = {"VUSA.AS": "S&P 500", "VWRL.A
         etf_data = create_data_etf(etf, start_date, today, all_dates)
         num_etf_stocks, only_input_data = get_all_input_to_etf(df, etf_data, all_dates)
         data_if_etf = num_etf_stocks * np.array(list(etf_data.values()))
-        # data_if_etf = np.array(all_input_to_etf(df, etf, all_dates, start_date, today))
-        # only_input_data = all_input_to_etf_nochange(df, all_dates)
         performance_etf = calc_relative_performance_spec_start(data_if_etf, only_input_data, 'All')
         plot_portfolio_etf(performance_etf, etf_name= name)
         compare_perf_to_etf(performance, performance_etf, name)
-    
 
 if __name__ == '__main__':
     print("Running performance_visualization.py")
     print("_______________________________________")
 
-    #df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
     df = create_df_from_db()
-    create_all_performance_plots(df)
+    all_positons = find_all_positions(df)
+    today = find_today()
+    start_date = find_start_date_port(df)
+    num_dates = find_num_dates(today, start_date)
+    all_dates = find_all_dates(num_dates, start_date)
+
+    ticker_currency = give_ticker_eur_usd()
+    eurusd_data = find_all_eur_usd(ticker_currency, num_dates, start_date)
+    all_values_all_stocks, original_input = portfolio_input_and_value(df, all_positons, num_dates, all_dates, eurusd_data, start_date)
+    averages = avg_array_axis0(all_values_all_stocks)
+    averages_initial = avg_array_axis0(original_input)
+
+    create_all_performance_plots(df, averages, averages_initial, start_date, today, all_dates)
