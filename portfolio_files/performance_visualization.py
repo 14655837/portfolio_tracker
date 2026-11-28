@@ -153,7 +153,7 @@ def create_all_performance_plots(df: pd.DataFrame, averages: np.array, averages_
         performance_etf_1y = calc_relative_performance_spec_start(data_if_etf, only_input_data, '1 year')
         compare_perf_to_etf(performance_1y, performance_etf_1y, name, title + " 1 year")
         performance_etf_ytd = calc_relative_performance_spec_start(data_if_etf, only_input_data, 'ytd')
-        compare_perf_to_etf(performance_ytd, performance_etf_ytd, name, title + " ydt")
+        compare_perf_to_etf(performance_ytd, performance_etf_ytd, name, title + " ytd")
         performance_etf_3m = calc_relative_performance_spec_start(data_if_etf, only_input_data, '3 months')
         compare_perf_to_etf(performance_3m, performance_etf_3m, name, title + " 3 months")
         performance_etf_1m = calc_relative_performance_spec_start(data_if_etf, only_input_data, '1 month')

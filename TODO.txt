@@ -1,6 +1,6 @@
 TODO List:
 
-Bug: mijn portoflio begint op een negatief getal, en niet gelijk als de ETF
+Bug: mijn portoflio begint op een negatief getal, en niet gelijk als de ETF, is alleen het geval bij all time
 
 Check of cache works (after 16:00 automatic refresh), and add error handling in all the load and dump I guesse
 	Also add somewhere at what time and date the most recent refresh was (and save that date and time in the same file as the time that is used to check if a refresh is needed.
