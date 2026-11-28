@@ -1,18 +1,24 @@
 TODO List:
 
-Fix performance figures (om het meer gelijke te trekken met qetQuin)
+Bug: mijn portoflio begint op een negatief getal, en niet gelijk als de ETF
 
-Turn it into a complete application
+Check of cache works (after 16:00 automatic refresh), and add error handling in all the load and dump I guesse
+	Also add somewhere at what time and date the most recent refresh was (and save that date and time in the same file as the time that is used to check if a refresh is needed.
+
+Daily trend 
+(and the performance visualizations per different time periods)
+
+Place somewhere the latest refresh
+
+Place somewhere a sign, for how long its loading.
+
+Fix performance figures (om het meer gelijke te trekken met qetQuin) (Denk gefixt)
 
 Fix placemants of the different parts of the application
 
 NEXT JOB:
 
 Add the handling of stock splits in it! Can be done with Ticker.info!
-
-Soon:
-
-Do something with a cache so it can run faster!
 
 Add new pie_plots:
 	Strategy
@@ -21,7 +27,7 @@ ANd check how hardcodes the pie plots are with ETFS and crypto like things
 		This is only still the case with Country
 fd.funds_data.sector_weightings to retrieve the sector of ETFs
 	Probably use that in the follow up function with if dict[sector][pos] == ETF: fd.funds_data.sector_weightings
-		OID
+		Gedaan voor sector weights
 	
 Maybe make a resfresh button instead of refreshing when going back to home page.
 	Done, but still make it so it shows refresh! (maybe by a pop up (like the are you sure))

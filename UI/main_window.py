@@ -52,8 +52,9 @@ def time_has_to_refresh(saved_time) -> bool:
     day = now.tm_mday if now.tm_hour >= 16 else now.tm_mday - 1
 
     last_16 = time.mktime((now.tm_year, now.tm_mon, day, 16, 0, 0, 0, 0, -1))
+    saved_time = time.mktime(saved_time)
 
-    return time.time() - saved_time > MAX_AGE and saved_time <= last_16
+    return time.time() - saved_time > MAX_AGE or saved_time <= last_16
 
 def give_insights(transaction_df: pd.DataFrame, pos_dict_sorted: dict, total_buy_price: dict):
     """Gives a dict with all the positions and its profit in percentages"""
@@ -111,21 +112,25 @@ class main_window(QMainWindow):
 
         initialize_database()
 
-        # Comparing the returned list to empty list
+        #Comparing the returned list to empty list
         if os.listdir(CACHE_FOLDER) == []:
             print("No files found in the directory.")
             self.create_data()
+            current_time = time.localtime()
+            latest_refresh = f"{current_time.tm_mday}-{current_time.tm_mon}, {current_time.tm_hour}:{current_time.tm_min:02d}"
         else:
             print("Some files found in the directory.")
             with open(CACHE_FOLDER / "previous_time.pkl", 'rb') as f:
-                time_most_recent_refresh = pickle.load(f)
-
-            if time_has_to_refresh(time_most_recent_refresh):
+                time_refresh = pickle.load(f)
+            latest_refresh = f"{time_refresh.tm_mday}-{time_refresh.tm_mon}, {time_refresh.tm_hour}:{time_refresh.tm_min:02d}"
+            print(latest_refresh)
+            if time_has_to_refresh(time_refresh):
                 print("Because of time it has to refresh")
                 self.create_data()
             else:
                 print("No refresh needed")
                 self.load_cache_data()
+        # self.create_data()
 
         self.setFixedSize(QSize(800, 800))
         self.stack = QStackedWidget()
@@ -140,7 +145,6 @@ class main_window(QMainWindow):
         self.dividend_page = dividend_page(self.dividend_data, self.upcoming_div)
         self.imp_transaction_page = import_transactions_page()
 
-        #self.stack.addWidget(self.home_page) # index 0
         self.stack.addWidget(make_scrollable(self.home_page)) # index 0
         self.stack.addWidget(self.pie_page) # index 1
         self.stack.addWidget(self.performance_fig_page) # index 2
@@ -310,7 +314,7 @@ class main_window(QMainWindow):
             pickle.dump(self.upcoming_div, f)
 
         with open(CACHE_FOLDER / "previous_time.pkl", 'wb') as f:
-            pickle.dump(time.time(), f)
+            pickle.dump(time.localtime(), f)
 
     def load_cache_data(self):
         with open(CACHE_FOLDER / "insights.pkl", 'rb') as f:
