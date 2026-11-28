@@ -21,7 +21,7 @@ from portfolio_tracker.portfolio_files.profits_per_pos import make_dict_index_tr
 from portfolio_tracker.portfolio_files.time_functions import find_num_dates, find_all_dates, find_start_date_port, find_today, find_tommorow
 from portfolio_tracker.portfolio_files.currency import find_all_eur_usd, give_ticker_eur_usd, decide_usd_eur
 from portfolio_tracker.portfolio_files.positions import find_all_positions, give_sorted_pos_dict, give_ticker_dict_positions
-from portfolio_tracker.portfolio_files.dividend import dividends_all_positions, calc_total_div, dividends_coming
+from portfolio_tracker.portfolio_files.dividend import dividends_all_positions, calc_total_div, dividends_coming, div_per_year_plot, dividends_per_year
 from portfolio_tracker.portfolio_files.taken_profits import calc_profits_pos_dict, calc_profit_total, calc_tranasaction_costs
 from portfolio_tracker.portfolio_files.load_stock_date import get_information_all
 from portfolio_tracker.portfolio_files.performance import keep_track_of_original_input, portfolio_input_and_value, avg_array_axis0
@@ -282,6 +282,8 @@ class main_window(QMainWindow):
         self.dividend_data = dividends_all_positions(self.df)
         self.total_dividends = calc_total_div(self.dividend_data)
         self.upcoming_div = dividends_coming(self.tickers_dict, today)
+        dividend_per_year = dividends_per_year(self.dividend_data)
+        div_per_year_plot(dividend_per_year)
 
     def create_overview_dict(self):
         costs = calc_tranasaction_costs(self.df)
