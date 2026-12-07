@@ -3,7 +3,7 @@ import pandas as pd
 import yfinance as yf
 # The following is only used for tests, so not dependend on
 from .get_portfolio import create_df
-from .time_functions import find_num_dates, find_all_dates, find_start_date_port, find_today, find_tommorow
+from .time_functions import find_num_dates, find_all_dates, find_start_date_port, find_today, find_tommorow, find_7_days_ago
 from .currency import find_all_eur_usd, give_ticker_eur_usd, decide_usd_eur
 from .positions import find_all_positions, give_sorted_pos_dict
 
@@ -50,6 +50,9 @@ def average_order_price(df, index_per_pos: dict):
 
     return order_price_dict, total_buy_price
 
+def daily_trend_per_pos():
+    pass
+
 def print_profit(current_price: float, total_buy, name: str) -> None:
     """"""
     profit = current_price - total_buy
@@ -75,6 +78,8 @@ if __name__ == '__main__':
     df = create_df(r"C:\Users\Mikev\Personal\Nuttig\Beleggen\transactions\Transactions_10-9-26.csv")
     all_positions = find_all_positions(df)
     today = find_today()
+    print(today)
+    print(type(today))
     tomorrow = find_tommorow()
     ticker_uds_eur = give_ticker_eur_usd()
     usd_eur = decide_usd_eur(ticker_uds_eur)
@@ -95,3 +100,7 @@ if __name__ == '__main__':
     # print_profit(pos_dict_sorted['VUSA.AS'], total_buy_price['VUSA.AS'], "S&P 500")
     # print_profit(pos_dict_sorted['VWRL.AS'], total_buy_price['VWRL.AS'], "Wanguard All wordl")
     # print_profit(pos_dict_sorted['FXC.AS'], total_buy_price['FXC.AS'], "China ETF")
+    #previous_week = today - 7
+    #sorted_pos_dict = give_sorted_pos_dict(df, all_positions, start_date = today, end_date = tomorrow, usd_to_eur = usd_eur)
+    print(today)
+    print(find_7_days_ago())

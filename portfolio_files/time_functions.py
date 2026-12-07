@@ -106,6 +106,10 @@ def find_tommorow() -> str:
     tomorrow = str(datetime.today() + timedelta(days=1)).split()[0]
     return tomorrow
 
+def find_7_days_ago() -> str:
+    seven_days_ago = str(datetime.today() + timedelta(days=-7)).split()[0]
+    return seven_days_ago
+
 def find_start_date_port(df: pd.core.frame.DataFrame) -> pd.Timestamp:
     """
     precondition: df is the generated df get_porfolio. So a trasnaction file of deGiro

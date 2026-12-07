@@ -1,11 +1,12 @@
 TODO List:
 
 Bug: mijn portoflio begint op een negatief getal, en niet gelijk als de ETF, is alleen het geval bij all time
+	Komt door evrschil in exacte transactie en de close value (gebrek aan betere data)
 
 Check of cache works (after 16:00 automatic refresh), and add error handling in all the load and dump I guesse
 	Also add somewhere at what time and date the most recent refresh was (and save that date and time in the same file as the time that is used to check if a refresh is needed.
 
-Daily trend 
+Daily trend
 (and the performance visualizations per different time periods)
 
 Place somewhere the latest refresh
@@ -32,7 +33,7 @@ fd.funds_data.sector_weightings to retrieve the sector of ETFs
 Maybe make a resfresh button instead of refreshing when going back to home page.
 	Done, but still make it so it shows refresh! (maybe by a pop up (like the are you sure))
 
-Make plots hoverable (mostly the tree plot)
+Make plots hoverable (mostly the tree plot) = Treeplot is done
 
 Handling of creation of empty plots
 
